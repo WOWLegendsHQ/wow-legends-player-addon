@@ -73,21 +73,21 @@ local Manage = {
 
 -- Natural-language LFG (repack v1.6.0). Not a command: a line you SAY out
 -- loud. The server listens on SAY/YELL only, matches a short trigger phrase,
--- and has bots within ~100 yd whisper you. It ships OFF and the client cannot
--- see the setting, so the tooltip has to say so.
+-- and has bots within ~100 yd whisper you. Owners can switch it off and the
+-- client cannot see the setting, so the tooltip has to say so.
 local Recruit = {
     say("lfg_say", "Ask for a group", "lfg %s",
         "Says it out loud where you stand. Bots nearby (about 100 yd) who fit whisper you their class, spec and level - same faction, within 4 levels of you, never somebody else's bot, up to 4 answers. Invite the ones you like.\n"
         .. "Stand in a city: it only reaches who can hear you.\n"
         .. "Size is optional and the server accepts 5, 10, 20, 25 or 40 only (blank = 5); any other number and the line is ignored.\n"
-        .. "30-second cooldown. Your realm has to enable it (WowLegends.LfgNatural.Enabled) - it ships OFF and the addon cannot read the setting, so no answer usually means it is off, not that nobody wanted you.\n"
+        .. "30-second cooldown. The realm owner decides whether it is on (WowLegends.LfgNatural.Enabled) and the addon cannot read the setting, so no answer usually means it is off, not that nobody wanted you.\n"
         .. "Want a whole group built for you instead? Use Build my group below.",
         { {key="size",placeholder="size (opt)",choices={"5","10","20","25","40"},optional=true,width=100} }),
     -- $lfg (repack v1.7.0): the server intercepts it in ANY chat and drops the
     -- line, so SAY is silent and works solo - party chat would not (no group).
     say("lfg_auto", "Build my group", "$lfg %s %s",
         "The server picks free bots from anywhere in the world within 4 levels of you, fills only the tanks, healers and DPS you are missing, gears them and teleports them to you. On repack v1.8.0+ they are geared close to your own item level (up to 10 above), so a fresh level 80 does not get a raid-geared party.\n"
-        .. "Size: 5, 10, 20, 25 or 40. Name a dungeon (e.g. utgarde keep) and they wait at its entrance instead.\n"
+        .. "Size: 5, 10, 20, 25 or 40. Name a dungeon (e.g. utgarde keep) and they wait at its entrance instead. On repack v1.9.0+ the owner can cap the size in the open world and in towns: to bring a full raid there, name the raid.\n"
         .. "Only your group leader can use it; not in battlegrounds or arenas. Nobody sees the line - the server swallows it. On by default; owners can turn it off (WowLegends.LfgAuto.Enabled).",
         { {key="size",placeholder="size",choices={"5","10","20","25","40"},width=70},
           {key="dungeon",placeholder="dungeon (opt)",optional=true,width=130} }),
@@ -340,8 +340,8 @@ local function speakBuilder(parent)
         c.muted .. "New in v1.4.0: talk to your bots in plain English - no $ needed. The exact phrases below always work, "
         .. "even with no AI configured; free-form sentences need an AI backend (Ollama / API key / hosted). "
         .. "$ orders keep working regardless." .. c.reset .. "\n"
-        .. c.warn .. "Server gate: WowLegends.AiCommand.Enabled = 1 in mod_wowlegends.conf - it ships OFF by default "
-        .. "(the PTR has it ON)." .. c.reset .. "\n\n"
+        .. c.warn .. "Server gate: WowLegends.AiCommand.Enabled = 1 in mod_wowlegends.conf. If your bots only "
+        .. "chat back, the realm has it off." .. c.reset .. "\n\n"
         .. c.label .. "Whisper a bot (no $):" .. c.reset .. "\n"
         .. "  follow / stay / attack / flee / drink / eat / come here / go home\n"
         .. "  attack the <mob name>  - finds the mob near YOU and targets it\n"
@@ -363,8 +363,8 @@ local function speakBuilder(parent)
         .. "  Needs AI chat configured; the Sage itself is free and on by default." .. c.reset .. "\n\n"
         .. c.label .. "Ask for a group out loud (new in v1.6.0):" .. c.reset .. "\n"
         .. "  lfg / lfg 10 / looking for group / need a group   - said in /say or /yell, not whispered\n"
-        .. c.muted .. "  Nearby bots who fit whisper you. Button + details on the Party sub-tab; ships OFF\n"
-        .. "  (WowLegends.LfgNatural.Enabled), so silence usually means the realm has it off." .. c.reset .. "\n\n"
+        .. c.muted .. "  Nearby bots who fit whisper you. Button + details on the Party sub-tab. Silence\n"
+        .. "  usually means the realm has it off (WowLegends.LfgNatural.Enabled)." .. c.reset .. "\n\n"
         .. c.label .. "Dungeon banter (new in v1.8.0):" .. c.reset .. "\n"
         .. "  banter off / banter on   - said in party chat, no $\n"
         .. c.muted .. "  Party bots comment on boss pulls, kills and wipes, never mid-fight. Off for one = off for the group." .. c.reset .. "\n\n"

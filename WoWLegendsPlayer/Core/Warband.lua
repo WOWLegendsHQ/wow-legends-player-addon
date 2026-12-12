@@ -1,22 +1,29 @@
 -- WoWLegendsPlayer/Core/Warband.lua
--- Warband Camp state: parse the server's CHAT_MSG_SYSTEM replies to `.camp`
--- commands into a small session-cached state table the tab renders from.
--- Response strings are the literal shipped v1.5.0 ones (see
--- handoffs/2026-08-09_addon_warband_tab.md); we strip |cffxxxxxx..|r color
--- codes first and match loosely, exactly as that spec asks.
+-- Warband Camp state: a small session-cached table the Warband tab renders from.
 --
--- Feature gating: the module ships OFF. We probe once at login with a silent
--- `.camp` (bypasses command history) — "Warband Camps are not enabled on this
--- realm." marks the tab disabled for the session.
+-- Two sources, best first:
+--   1. WLCAMP addon messages (repack v1.9.0+): we whisper "Q" to ourselves, the
+--      server swallows it and answers "S ..." (or "X" = camps are off), and
+--      pushes a fresh S after every change to the camp. Nothing reaches chat.
+--      The WoW Legends UI addon speaks the same protocol. The two never get in
+--      each other's way: both hear every answer, whoever asked.
+--   2. Older realms never answer Q. There we parse the CHAT_MSG_SYSTEM replies
+--      to `.camp` commands (literal v1.5.0+ strings, |cffxxxxxx..|r stripped).
+--      `.camp` prints a paragraph in the player's chat, so it is sent only once
+--      the Warband tab is really on screen - never at login.
 
 local addonName, WLP = ...
 
 local W = {
-    probed  = false,   -- have we heard ANY .camp status yet this session
+    probed  = false,   -- have we heard ANY camp status yet this session
+    live    = false,   -- the realm speaks WLCAMP: chat lines no longer count
+    silent  = false,   -- Q went unanswered: an older realm, use `.camp`
+    total   = nil,     -- live only: props + staff together (the server's sum)
+    claimAt = nil,     -- live only: GetTime() at which a new claim is allowed
     enabled = nil,     -- false only after the literal not-enabled line
     hasCamp = nil,
     zone    = nil,
-    count   = nil,     -- props placed
+    count   = nil,     -- props placed (older realms only)
     cap     = nil,     -- prop cap; nil = unlimited (MaxProps=0) or unknown
     -- Camp staff (v1.6.0): the server never reports how many you have, only
     -- that you hit the cap. No gauge is possible until it does.
@@ -36,9 +43,91 @@ local function strip(msg)
     return (msg:gsub("|c%x%x%x%x%x%x%x%x", ""):gsub("|r", ""))
 end
 
--- Silent probe (no history entry). Delay lets claim/leave settle server-side.
+-- ─── WLCAMP (silent) ───────────────────────────────────────────────────────
+local PREFIX    = "WLCAMP"
+local ASK_GAP   = 2.1    -- the server takes one Q per 2 s and drops extras
+local ASK_WAIT  = 4      -- no answer after this long = an older realm
+local lastAsk, askQueued = nil, false
+
+-- `.camp` as a chat command, no history entry. Older realms only.
+local function chatProbe(delay)
+    WLP.After(delay or 0, function()
+        if not W.live then SendChatMessage(".camp", "SAY") end
+    end)
+end
+
+local function ask()
+    local now = GetTime()
+    if lastAsk and now - lastAsk < ASK_GAP then
+        if not askQueued then
+            askQueued = true
+            WLP.After(ASK_GAP - (now - lastAsk) + 0.05, function() askQueued = false; ask() end)
+        end
+        return
+    end
+    lastAsk = now
+    SendAddonMessage(PREFIX, "Q", "WHISPER", UnitName("player"))
+end
+
+-- The tab reports whether it is on screen; only then may an older realm be
+-- asked in chat, and by itself only once per session.
+local tabVisible, chatAsked = false, false
+local function chatProbeOnce()
+    if W.live or not W.silent or not tabVisible or chatAsked or W.probed then return end
+    chatAsked = true
+    chatProbe(0)
+end
+
+function W.SetTabVisible(on)
+    tabVisible = on and true or false
+    if not tabVisible then return end
+    if W.silent and not W.live then chatProbeOnce() else W.Probe(0) end
+end
+
+-- Fetch a fresh state. Delay lets claim/leave settle server-side.
 function W.Probe(delay)
-    WLP.After(delay or 0, function() SendChatMessage(".camp", "SAY") end)
+    if W.silent and not W.live then chatProbe(delay); return end
+    WLP.After(delay or 0, function()
+        ask()
+        if W.live then return end
+        WLP.After(ASK_WAIT, function()
+            if W.live or W.silent then return end
+            W.silent = true
+            chatProbeOnce()
+            notify()
+        end)
+    end)
+end
+
+-- One WLCAMP payload (the part after the prefix). Returns true if it was state.
+--   S  state zone areaId x y props maxProps claimCdSecs inCamp   |   X
+-- K / L answers (catalogue, camps to visit) belong to the WoW Legends UI addon,
+-- and "Q" is our own request echoed by a realm without the server half.
+function W.ParseAddon(payload)
+    if type(payload) ~= "string" then return false end
+    if payload == "X" then
+        W.live, W.probed, W.enabled = true, true, false
+        notify(); return true
+    end
+    if payload:sub(1, 2) ~= "S\t" then return false end
+    local f = { strsplit("\t", payload) }
+    local was = W.total
+    W.live, W.probed, W.enabled = true, true, true
+    W.hasCamp = f[2] == "camp"
+    W.count = nil
+    local cap = tonumber(f[8]) or 0
+    W.cap = cap > 0 and cap or nil            -- 0 = the owner set no limit
+    local cd = tonumber(f[9]) or 0
+    W.claimAt = cd > 0 and (GetTime() + cd) or nil
+    if W.hasCamp then
+        W.zone  = f[3] ~= "" and f[3] or nil
+        W.total = tonumber(f[7]) or 0
+        -- something was taken down: there may be room for staff again
+        if was and W.total < was then W.staffFull = false end
+    else
+        W.zone, W.total, W.staffFull = nil, nil, false
+    end
+    notify(); return true
 end
 
 -- Parse one system line. Returns true if it was a Warband line.
@@ -48,6 +137,21 @@ end
 function W.ParseSystem(msg)
     if type(msg) ~= "string" then return false end
     msg = strip(msg)
+
+    -- On a WLCAMP realm the server pushes the state; from chat we still need
+    -- only what that state does not carry: the staff cap refusal.
+    if W.live then
+        local cap = msg:match("You already have (%d+) at your camp")
+        if cap then
+            W.staffFull, W.staffCap = true, tonumber(cap)
+            notify(); return true
+        end
+        if msg:find("takes up position at your camp", 1, true) or msg:find("will arrive shortly", 1, true) then
+            W.staffFull = false
+            notify(); return true
+        end
+        return false
+    end
 
     if msg:find("Warband Camps are not enabled", 1, true) then
         W.probed, W.enabled = true, false
@@ -129,7 +233,15 @@ end
 -- ─── Wiring ────────────────────────────────────────────────────────────────
 local listener = CreateFrame("Frame")
 listener:RegisterEvent("CHAT_MSG_SYSTEM")
-listener:SetScript("OnEvent", function(_, _, msg) W.ParseSystem(msg) end)
+listener:RegisterEvent("CHAT_MSG_ADDON")
+listener:SetScript("OnEvent", function(_, event, a1, a2, a3, a4)
+    if event == "CHAT_MSG_ADDON" then
+        -- the server whispers as the player himself; nobody else can do that
+        if a1 == PREFIX and a3 == "WHISPER" and a4 == UnitName("player") then W.ParseAddon(a2) end
+        return
+    end
+    W.ParseSystem(a1)
+end)
 
--- One probe per session, shortly after login so the world is settled.
+-- One silent question per session, shortly after login so the world is settled.
 WLP.AddLogin(function() W.Probe(5) end)

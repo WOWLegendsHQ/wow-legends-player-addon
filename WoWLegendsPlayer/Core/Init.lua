@@ -21,6 +21,7 @@ WLP.defaults = {
     favorites = {},
     history   = {},
     inputs    = {},
+    xpCaps    = {},          -- realm name -> highest .xp rate it allows
     activeTab = 1,
     subTabs   = {},          -- per-tab remembered sub-tab index, keyed by tab id
     botScope  = "all",       -- where $ bot orders go: "all" (party/raid) or "whisper"

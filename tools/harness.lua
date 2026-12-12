@@ -93,6 +93,14 @@ end
 GetTime = function() return 0 end
 GetAddOnMetadata = function(_, key) return key == "Version" and "0.1.0" or "x" end
 SendChatMessage = function() end
+SendAddonMessage = function() end
+GetRealmName = function() return "Realm" end
+SecondsToTime = function(s) return tostring(s) .. " sec" end
+strsplit = function(sep, s)
+    local out = {}
+    for part in (s .. sep):gmatch("(.-)" .. sep) do out[#out + 1] = part end
+    return unpack(out)
+end
 ChatFrame_OpenChat = function() end
 PlaySound = function() end
 IsShiftKeyDown = function() return false end
@@ -121,7 +129,7 @@ UIDropDownMenu_SetSelectedValue = function() end
 -- ─── Load addon in TOC order ────────────────────────────────────────────────
 local files = {
     "Core/Init.lua", "Core/Util.lua", "Core/SavedVars.lua", "Core/CommandRunner.lua",
-    "Core/DungeonClear.lua", "Core/Warband.lua",
+    "Core/DungeonClear.lua", "Core/Warband.lua", "Core/XPRate.lua",
     "Data/Specs.lua", "Data/WarbandProps.lua",
     "UI/ConfirmDialog.lua", "UI/Widgets.lua", "UI/MainFrame.lua",
     "UI/Tabs/Companion.lua", "UI/Tabs/Bots.lua", "UI/Tabs/DungeonClear.lua",

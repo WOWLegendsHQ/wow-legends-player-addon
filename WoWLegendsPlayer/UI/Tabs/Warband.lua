@@ -3,8 +3,10 @@
 -- claim/travel/visit/break, gather alts, and place props from categorized
 -- dropdowns. Authored from handoffs/2026-08-09_addon_warband_tab.md.
 -- State + reply parsing live in Core/Warband.lua; the prop catalogue in
--- Data/WarbandProps.lua. Module ships OFF server-side: on the literal
--- not-enabled reply this panel greys out for the session.
+-- Data/WarbandProps.lua. When the realm says camps are off, this panel greys
+-- out for the session.
+-- The WoW Legends UI addon has a camp section too. Both stay: this tab also
+-- works without that addon and on older realms. They show the same server state.
 -- Camp staff (repack v1.6.0) ride the same place dropdown as a last category;
 -- they have their own server-side cap and NO readable count, so no gauge.
 -- Boundaries: NO Warband Bank, NO banner picker (still unbuilt server-side).
@@ -43,7 +45,10 @@ local function warbandBuilder(parent)
 
     local refresh = WLP.MakeFlatButton(parent, 90, 22, "Refresh", { justify = "CENTER" })
     refresh:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -6)
-    refresh:SetScript("OnClick", function() WLP.RunCommand(".camp") end)
+    refresh:SetScript("OnClick", function()
+        -- silent on a WLCAMP realm; an older one can only answer in chat
+        if W.silent and not W.live then WLP.RunCommand(".camp") else W.Probe(0) end
+    end)
 
     -- ─── Body (everything below the status bar; hidden when disabled) ──────
     local body = CreateFrame("Frame", nil, parent)
@@ -175,7 +180,7 @@ local function warbandBuilder(parent)
         .. "around - whisper an alt 'follow' (a bot whisper, not a dot-command) to take it adventuring.\n"
         .. "Cooldowns: Travel / Visit share 5 min; placing has a 3 s per-prop breather." .. c.reset)
 
-    -- ─── Disabled view (module ships OFF) ──────────────────────────────────
+    -- ─── Disabled view (camps are off) ────────────────────────────────────
     local disabledFS = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     disabledFS:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -60)
     disabledFS:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -60)
@@ -196,11 +201,21 @@ local function warbandBuilder(parent)
         if not W.probed then
             statusFS:SetText(c.muted .. "Camp: checking... (or hit Refresh)" .. c.reset)
         elseif W.hasCamp == false then
+            local wait = W.claimAt and (W.claimAt - GetTime()) or 0
             statusFS:SetText(c.label .. "Camp: " .. c.reset
-                .. "none yet - stand somewhere nice in the open world and Claim.")
+                .. (wait > 0 and ("none - you can claim a new one in " .. SecondsToTime(wait))
+                    or "none yet - stand somewhere nice in the open world and Claim."))
         else
-            local things = W.count and (W.count .. (W.cap and (" of " .. W.cap) or "") .. " things set up")
-                or "contents unknown"
+            -- A WLCAMP realm reports props and staff as ONE number while its cap
+            -- counts props only, so "N of cap" would be wrong there.
+            local things
+            if W.total then
+                things = W.total .. (W.total == 1 and " thing" or " things") .. " set up, staff included"
+                    .. (W.cap and (" (room for " .. W.cap .. " props)") or "")
+            else
+                things = W.count and (W.count .. (W.cap and (" of " .. W.cap) or "") .. " things set up")
+                    or "contents unknown"
+            end
             -- Staff have no gauge (the server reports no count) - the only
             -- honest thing to show is that the last hire hit the cap.
             local staff = W.staffFull
@@ -212,7 +227,8 @@ local function warbandBuilder(parent)
         end
     end
     W.OnChange(render)
-    parent:HookScript("OnShow", render)
+    parent:HookScript("OnShow", function() W.SetTabVisible(true); render() end)
+    parent:HookScript("OnHide", function() W.SetTabVisible(false) end)
     render()
 end
 
