@@ -317,7 +317,7 @@ def main():
         g.advance(6)
         check(tag + ": both windows ask at most three times", g.count(g.ASKED, "WLCAMP Q") - asked <= 3)
         check(tag + ": Player tab shows the camp", g.onScreen("29 things set up, staff included"))
-        check(tag + ": UI page shows the camp", g.onScreen("29 of 200 things put up"))
+        check(tag + ": UI page shows the camp", g.onScreen("29 things put up"))
         check(tag + ": still nothing in chat", len(g.CHAT) == 0)
 
         # a prop placed from the Player tab reaches the UI page, and the reverse
@@ -326,7 +326,7 @@ def main():
         U.Camp.Command(".camp place tent")
         check(tag + ": placed there, seen here", W.total == 31 and U.Camp.status.props == 31)
         g.advance(5)
-        check(tag + ": both agree on screen", g.onScreen("31 things set up") and g.onScreen("31 of 200 things put up"))
+        check(tag + ": both agree on screen", g.onScreen("31 things set up") and g.onScreen("31 things put up"))
         check(tag + ": no Lua error", not list(g.ERRORS.values()))
         for e in g.ERRORS.values():
             print("  ERROR", e)
