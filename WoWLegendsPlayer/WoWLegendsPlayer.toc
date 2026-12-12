@@ -15,6 +15,7 @@ Core\CommandRunner.lua
 Core\DungeonClear.lua
 Core\Warband.lua
 Core\XPRate.lua
+Core\NameplateBubbles.lua
 
 # ─── Data ─────────────────────────────────────────────────────────────────
 Data\Specs.lua
