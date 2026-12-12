@@ -11,6 +11,8 @@ In-game player toolkit for **[WoW Legends](https://wow-legends.eu/)** (WotLK 3.3
 
 ### ⬇ [Download the latest release](https://github.com/WOWLegendsHQ/wow-legends-player-addon/releases/latest/download/WoWLegendsPlayer.zip)
 
+> **Playing on v1.9.0 or newer?** Get the **[WoW Legends UI addon](https://github.com/WOWLegendsHQ/wow-legends-ui-addon)** too: live bars for town raids and capital battles, map markers, and a window for the realm's own features. The two run side by side — this one is for commanding your bots.
+
 It shares its look and feel with the **[GM addon](https://github.com/WOWLegendsHQ/wow-legends-gm-addon)** — same left menu + top tabs, same widgets and colours. The addon only ever *sends your own commands*: it needs **no special permissions** and never elevates anything.
 
 ---
@@ -31,13 +33,13 @@ It shares its look and feel with the **[GM addon](https://github.com/WOWLegendsH
 - **PlayerBot command center** — build a party (`.playerbots`), then command your bots with one-click `$` orders (movement, combat, roles/specs, gear, loot) through a **Party / Whisper** scope switch, plus a guided **Dungeon** run flow and a **Speak** guide to the plain-English orders.
 - **Dungeon Clear** *(repack v1.4.0)* — let a tank bot run the whole dungeon while you play along: start / stop / pause / skip, a pull-mode picker, boss roster and spectate. The addon also prints the tank's run announcements in your chat as `[DungeonClear]` lines — they ride a hidden addon channel a stock client never shows.
 - **Per-bot spec dropdown** — target a bot and pick its build from a list (Tank / Healer builds tagged): it swaps spec **and re-gears itself**. Uses the exact premade build names (`prot pve`, not "protection"), so no more *Spec not found*.
-- **Warband Camp** *(repack v1.5.0)* — manage your account's camp by buttons: claim the ground you stand on, travel to it, visit friends' camps, gather your alts, and furnish it from a **categorized catalogue of 69 props** with two dropdowns and a Place button. Breaking camp double-confirms; the panel greys itself out on realms that have camps disabled.
+- **Warband Camp** *(repack v1.5.0)* — manage your account's camp by buttons: claim the ground you stand on, travel to it, visit friends' camps, gather your alts, and furnish it from a **categorized catalogue of 69 props** with two dropdowns and a Place button. Breaking camp double-confirms; the panel greys itself out on realms that have camps disabled. On repack v1.9.0 and newer the tab follows your camp live, without a line in your chat.
 - **Camp staff** *(repack v1.6.0 / v1.7.0)* — hire a **banker, merchant, barmaid, steward or a guard** into your camp from the same dropdown: up to 6 of them, counted separately from your props. Guards take your faction and defend the place; the services are neutral, so any visitor can use them. **Turn left / Turn right / Face me** buttons rotate the prop nearest you *(v1.7.0)*.
 - **Most Wanted** *(repack v1.8.0, created and designed by Cazius)* — check the price on your head, your wanted level and your Bounty Coins, or the realm's Most Wanted board, from the Hardcore tab.
 - **Back to where I was** *(repack v1.8.0)* — after travelling to a camp, one button takes you back to exactly where you left from.
-- **Build my group** *(repack v1.7.0)* — pick a size (and optionally a dungeon) and the server fills your missing tanks, healers and DPS with geared bots from anywhere in the world.
-- **Ask for a group out loud** *(repack v1.6.0)* — one button says `lfg` (or `lfg 10`) where you stand, and bots nearby who fit whisper you their class, spec and level. Your realm has to enable it; it ships off.
-- **Your own XP rate** — a 1–10 slider sets how fast you level: 1 = Blizzlike, up to the server's cap.
+- **Build my group** *(repack v1.7.0)* — pick a size (and optionally a dungeon) and the server fills your missing tanks, healers and DPS with geared bots from anywhere in the world. Realm owners can cap the size in the open world and in towns *(v1.9.0)*; name a raid and the full group waits at its entrance.
+- **Ask for a group out loud** *(repack v1.6.0)* — one button says `lfg` (or `lfg 10`) where you stand, and bots nearby who fit whisper you their class, spec and level. Your realm's owner decides whether it is on.
+- **Your own XP rate** — a slider sets how fast you level: 1 = Blizzlike, up to your realm's own maximum. Or freeze your level and gain no XP at all.
 - **Hardcore** — opt a level-1 character into permadeath (with a loud confirm), and challenge other hardcore players to lethal **Mak'gora** duels.
 - **Quality of life** — current-target readout, danger-command confirmations, favorites, command history, a draggable panel + launcher, dropdowns for fixed choices (race, class, gender, roll, raid icon, …), and remembered input values.
 
@@ -77,7 +79,7 @@ A plain (no-`$`) whisper to a bot is **AI chat** — the bot talks back in chara
 | **Bots** | Party builder (`.playerbots`), `$` orders, a **per-bot spec dropdown** (target a bot, pick its build — it re-gears itself), gear & loot, the dungeon-run flow, an **Ask for a group** button that speaks `lfg` out loud *(v1.6.0)*, and the plain-English **Speak** guide — with a **Party / Whisper** scope switch. Sub-tabs: Party · Roles · Combat · Items · Dungeon · Speak |
 | **Dungeon Clear** | A tank bot runs the dungeon for your group *(repack v1.4.0)*: on / off / pause / skip, pull mode, status, boss roster, send-to-boss, settings and spectate — plus `[DungeonClear]` chat announcements |
 | **★ Warband** | Your account's camp *(repack v1.5.0)*: claim / travel / visit / break (double-confirmed), gather alts, and place any of 69 props via category + prop dropdowns, with a live N-of-cap gauge — plus **camp staff** *(v1.6.0)*: banker, merchant, barmaid, guards, up to 6, counted apart from the props |
-| **★ XP Rate** | A 1–10 slider + view / enable / disable / reset for your personal XP rate |
+| **★ XP Rate** | A slider up to the realm's maximum, an exact-rate field, and view / freeze / resume / reset for your personal XP rate |
 | **★ Hardcore** | Opt into permadeath (`.hardcore on`, with a permadeath confirm) and Mak'gora duels — plus **Most Wanted** *(v1.8.0, by Cazius)*: your bounty and the board |
 | **Favorites** / **History** | Pinned commands, and the last commands you sent (click to re-run) |
 
