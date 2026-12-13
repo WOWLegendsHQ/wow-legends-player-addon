@@ -11,7 +11,7 @@ In-game player toolkit for **[WoW Legends](https://wow-legends.eu/)** (WotLK 3.3
 
 ### ⬇ [Download the latest release](https://github.com/WOWLegendsHQ/wow-legends-player-addon/releases/latest/download/WoWLegendsPlayer.zip)
 
-> **Playing on v1.9.0 or newer?** Get the **[WoW Legends UI addon](https://github.com/WOWLegendsHQ/wow-legends-ui-addon)** too: live bars for town raids and capital battles, map markers, and a window for the realm's own features. The two run side by side — this one is for commanding your bots.
+> **Playing on repack v1.9.0 (out 13 December 2026, 17:00 UTC) or newer?** Get the **[WoW Legends UI addon](https://github.com/WOWLegendsHQ/wow-legends-ui-addon)** too: live bars for town raids and capital battles, map markers, and a window for the realm's own features. The two run side by side — this one is for commanding your bots.
 
 It shares its look and feel with the **[GM addon](https://github.com/WOWLegendsHQ/wow-legends-gm-addon)** — same left menu + top tabs, same widgets and colours. The addon only ever *sends your own commands*: it needs **no special permissions** and never elevates anything.
 
