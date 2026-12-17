@@ -5,6 +5,7 @@
 -- like the GM addon's Companion panel.
 
 local addonName, WLP = ...
+local T, TF = WLP.T, WLP.TF
 
 local function companionBuilder(parent)
     local faction = UnitFactionGroup("player") or "Alliance"
@@ -19,9 +20,9 @@ local function companionBuilder(parent)
           args={ {key="race",placeholder="race",choices=raceChoices,width=110},
                  {key="class",placeholder="class",choices=classChoices,width=100},
                  {key="name",placeholder="name",width=120} },
-          tooltip="Claim your ONE permanent battle companion - a bot that fights at your side, chats, and remembers you.\n"
-              .. "Your faction (" .. faction .. ") races: " .. raceList
-              .. "\nName: 2-12 letters, unique.   e.g.  .companion create " .. (raceChoices[1] or "orc") .. " warrior Grommash" },
+          tooltipDone=true,
+          tooltip=TF("Claim your ONE permanent battle companion - a bot that fights at your side, chats, and remembers you.\nYour faction (%s) races: %s\nName: 2-12 letters, unique.   e.g.  %s",
+              T(faction), raceList, ".companion create " .. (raceChoices[1] or "orc") .. " warrior Grommash") },
         { id="comp_summon", label="Summon companion", format=".companion summon", wl=true, group="Companion",
           tooltip="Recall your companion to your side (auto-joins your group and fights with you)." },
         { id="comp_dismiss", label="Dismiss companion", format=".companion dismiss", wl=true, group="Companion",
@@ -30,13 +31,10 @@ local function companionBuilder(parent)
           tooltip="Permanently release your companion: the bond and its memory are wiped and the pool character is freed, so you can create a new one." },
     }
 
-    local info = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    info:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
-    info:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
-    info:SetJustifyH("LEFT")
+    local info = WLP.CreateParagraph(parent, 8, -8, 740)
     info:SetText(WLP.colors.muted ..
-        "Your ONE permanent battle companion - a bound bot that fights at your side, chats, and remembers you. "
-        .. "Once it is out, drive it like any bot from the Bots tab ($follow, $attack, $talents spec ...). Available to every player."
+        T("Your ONE permanent battle companion - a bound bot that fights at your side, chats, and remembers you. "
+        .. "Once it is out, drive it like any bot from the Bots tab ($follow, $attack, $talents spec ...). Available to every player.")
         .. WLP.colors.reset)
 
     WLP.LayoutRows(parent, rows, { yTop = 8 + info:GetStringHeight() + 14, sectionTitle = "Your companion" })

@@ -94,7 +94,7 @@ local function run(rel)
     local chunk = assert(loadfile(BASE .. "/" .. rel))
     chunk("WoWLegendsPlayer", WLP)
 end
-run("Core/Util.lua"); run("Core/SavedVars.lua"); run("Core/CommandRunner.lua")
+run("Core/Locale.lua"); run("Core/Util.lua"); run("Core/SavedVars.lua"); run("Core/CommandRunner.lua")
 run("Data/Specs.lua"); run("UI/Widgets.lua")
 
 -- capture the spec-picker dropdown as Bots.lua creates it
@@ -112,7 +112,7 @@ TABDEF.builder(newFrame())                          -- builds all sub-tabs incl.
 assert(pickerDD, "spec picker dropdown was not created")
 -- choices must be the targeted class's premades (Paladin per the stubs)
 local n = 0; local first
-for i, opt in ipairs(pickerDD.choices) do n = i; if i == 1 then first = opt.text .. "=" .. opt.value end end
+for i, opt in ipairs(pickerDD.choices) do n = i; if i == 1 then first = opt.text .. (opt.suffix or "") .. "=" .. opt.value end end
 CHOICE_COUNT, CHOICE_FIRST = n, first
 
 -- select Protection: must whisper the spec change, then autogear

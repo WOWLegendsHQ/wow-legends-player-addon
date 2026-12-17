@@ -26,6 +26,7 @@ WLP.defaults = {
     subTabs   = {},          -- per-tab remembered sub-tab index, keyed by tab id
     botScope  = "all",       -- where $ bot orders go: "all" (party/raid) or "whisper"
     minimap   = { hide = false },
+    language  = "auto",       -- or a language code, e.g. "deDE"
     confirmDanger = true,     -- show confirm popup for danger commands
     nameplateBubbles = true,  -- speech over enemy nameplates (Core/NameplateBubbles.lua)
 }
@@ -87,6 +88,7 @@ events:SetScript("OnEvent", function(self, event, name)
         WoWLegendsPlayer_DB = WoWLegendsPlayer_DB or {}
         copyDefaults(WLP.defaults, WoWLegendsPlayer_DB)
         WLP.db = WoWLegendsPlayer_DB
+        WLP.InitLocale(WLP.db.language)
     elseif event == "PLAYER_LOGIN" then
         for i, fn in ipairs(WLP._loginHandlers or {}) do
             local ok, err = pcall(fn)
@@ -110,13 +112,21 @@ SlashCmdList["WLP"] = function(msg)
         copyDefaults(WLP.defaults, WLP.db)
         if WLP.RestoreMainFramePosition then WLP.RestoreMainFramePosition() end
         if WLP.RestoreButtonPosition then WLP.RestoreButtonPosition() end
-        WLP.Print("positions reset.")
+        WLP.Print(WLP.T("positions reset."))
     elseif lcmd == "show" then
         if WoWLegendsPlayer_MainFrame then WoWLegendsPlayer_MainFrame:Show() end
     elseif lcmd == "hide" then
         if WoWLegendsPlayer_MainFrame then WoWLegendsPlayer_MainFrame:Hide() end
     elseif lcmd == "debug" then
         WLP.DumpDebug()
+    elseif lcmd == "lang" or lcmd:sub(1, 5) == "lang " then
+        local want = msg:sub(6):gsub("%s+", "")
+        if want:lower() == "auto" then want = "auto" end
+        if want ~= "" and WLP.SetLanguage(want) then
+            WLP.AskReload()
+        else
+            WLP.Print(WLP.TF("usage: /wlp lang <code>. Installed: %s", "auto, " .. table.concat(WLP.InstalledLocales(), ", ")))
+        end
     elseif lcmd:match("^bubbles") and WLP.NameplateBubbles then
         local arg = lcmd:match("^bubbles%s+(%a+)")
         local on
@@ -135,6 +145,7 @@ function WLP.DumpDebug()
     local function pp(label, val) DEFAULT_CHAT_FRAME:AddMessage("  " .. label .. ": " .. tostring(val)) end
     DEFAULT_CHAT_FRAME:AddMessage(c.accent .. WLP.name .. " debug" .. c.reset .. "  v" .. WLP.version)
     pp("MainFrame", WoWLegendsPlayer_MainFrame)
+    pp("language", tostring(WLP.locale) .. " (client " .. tostring(GetLocale()) .. ", setting " .. tostring(WLP.db and WLP.db.language) .. ")")
     pp("ToggleButton", WoWLegendsPlayer_ToggleButton)
     pp("tabs registered", WLP.tabs and #WLP.tabs or 0)
     if WLP._mainFrameLoadError then pp("MainFrame load error", WLP._mainFrameLoadError) end

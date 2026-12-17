@@ -2,6 +2,7 @@
 -- The last commands you sent. Click any to re-run it.
 
 local addonName, WLP = ...
+local T = WLP.T
 
 WLP.RegisterTab({
     id = "history", label = "History",
@@ -12,8 +13,8 @@ WLP.RegisterTab({
         top:SetHeight(24)
         local hint = top:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
         hint:SetPoint("LEFT", top, "LEFT", 4, 0)
-        hint:SetText(WLP.colors.muted .. "Click a line to re-run it." .. WLP.colors.reset)
-        local clear = WLP.MakeFlatButton(top, 110, 20, "Clear history", { justify = "CENTER" })
+        hint:SetText(WLP.colors.muted .. T("Click a line to re-run it.") .. WLP.colors.reset)
+        local clear = WLP.MakeFlatButton(top, 110, 20, T("Clear history"), { justify = "CENTER" })
         clear:SetPoint("RIGHT", top, "RIGHT", 0, 0)
         clear:SetScript("OnClick", function() WLP.ClearHistory() end)
 
@@ -24,7 +25,7 @@ WLP.RegisterTab({
 
         local empty = content:CreateFontString(nil, "OVERLAY", "GameFontDisable")
         empty:SetPoint("TOP", content, "TOP", 0, -40)
-        empty:SetText("No commands sent yet this session.")
+        empty:SetText(T("No commands sent yet this session."))
 
         local function reRun(line)
             line = WLP.Trim(line)

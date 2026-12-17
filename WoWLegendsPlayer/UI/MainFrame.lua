@@ -3,6 +3,7 @@
 -- (each tab hangs its own "top tabs" inside), and a footer legend.
 
 local addonName, WLP = ...
+local T = WLP.T
 
 local FRAME_W, FRAME_H = 900, 560
 local HEADER_H = 32
@@ -64,7 +65,7 @@ local function buildAllTabs()
 
     local prev
     for i, tab in ipairs(WLP.tabs) do
-        local label = tab.label
+        local label = T(tab.label)
         if tab.wl then label = "* " .. label end
         local btn = WLP.MakeFlatButton(rail, RAIL_W - 12, 30, label, { padLeft = 10, font = "GameFontNormal" })
         btn.bg:SetTexture(0, 0, 0, 0)
@@ -145,9 +146,9 @@ local function createMainFrame()
     local function updateTarget()
         local n = UnitName("target")
         if n and n ~= "" then
-            targetFS:SetText(WLP.colors.muted .. "Target: " .. WLP.colors.reset .. WLP.colors.accent .. n .. WLP.colors.reset)
+            targetFS:SetText(WLP.colors.muted .. T("Target:") .. " " .. WLP.colors.reset .. WLP.colors.accent .. n .. WLP.colors.reset)
         else
-            targetFS:SetText(WLP.colors.muted .. "No target" .. WLP.colors.reset)
+            targetFS:SetText(WLP.colors.muted .. T("No target") .. WLP.colors.reset)
         end
     end
     f:RegisterEvent("PLAYER_TARGET_CHANGED")
@@ -163,9 +164,21 @@ local function createMainFrame()
     local legend = footer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
     legend:SetPoint("LEFT", footer, "LEFT", 4, 0)
     legend:SetText(
-        WLP.cats.player.color .. WLP.cats.player.name .. WLP.colors.reset .. "   " ..
-        WLP.cats.bot.color    .. WLP.cats.bot.name    .. WLP.colors.reset .. "   " ..
-        WLP.colors.legend .. "* WoW Legends exclusive" .. WLP.colors.reset)
+        WLP.cats.player.color .. T(WLP.cats.player.name) .. WLP.colors.reset .. "   " ..
+        WLP.cats.bot.color    .. T(WLP.cats.bot.name)    .. WLP.colors.reset .. "   " ..
+        WLP.colors.legend .. "* " .. T("WoW Legends exclusive") .. WLP.colors.reset)
+
+    -- Language choice.
+    local opts = { { text = "Language: auto", value = "auto" } }
+    for _, code in ipairs(WLP.InstalledLocales()) do
+        opts[#opts + 1] = { text = WLP.localeNames[code] or code, value = code, raw = true }
+    end
+    local lang = WLP.CreateChoice(footer, 120, 18, opts, "Language: auto", function(code)
+        if code ~= WLP.db.language and WLP.SetLanguage(code) then WLP.AskReload() end
+    end)
+    lang:SetPoint("RIGHT", footer, "RIGHT", -4, 0)
+    lang.SetValue(WLP.db.language)
+    f.langChoice = lang
 
     f.tabRail = buildRail(f)
     f:Hide()
@@ -173,15 +186,18 @@ local function createMainFrame()
 end
 
 WLP.AddLogin(function()
-    if not WoWLegendsPlayer_MainFrame then createMainFrame() end
+    -- Was it open at the last logout? Read first: hiding the new frame saves "closed".
+    local wasShown = WLP.db.frame.shown
+    -- Built here and not at file load: the language is only known once the saved
+    -- settings are there.
+    if not WoWLegendsPlayer_MainFrame then
+        local ok, err = pcall(createMainFrame)
+        if not ok then
+            WLP._mainFrameLoadError = tostring(err)
+            error(err, 0)
+        end
+    end
     WLP.RestoreMainFramePosition()
     buildAllTabs()
-    if WLP.db and WLP.db.frame and WLP.db.frame.shown then WoWLegendsPlayer_MainFrame:Show() end
+    if wasShown then WoWLegendsPlayer_MainFrame:Show() end
 end)
-
--- Create the shell early so tab files can reference it; surface load errors.
-local ok, err = pcall(createMainFrame)
-if not ok then
-    DEFAULT_CHAT_FRAME:AddMessage("|cffff0000WLP MainFrame ERROR:|r " .. tostring(err))
-    WLP._mainFrameLoadError = tostring(err)
-end

@@ -2,13 +2,14 @@
 -- Draggable launcher button. Click → toggle panel. SHIFT-drag → reposition.
 
 local addonName, WLP = ...
+local T = WLP.T
 
 local SIZE = 32
 
 function WLP.Toggle()
     local f = WoWLegendsPlayer_MainFrame
     if not f then
-        WLP.Warn("main frame not created - run /wlp debug.")
+        WLP.Warn(T("main frame not created - run /wlp debug."))
         return
     end
     if f:IsShown() then f:Hide() else f:Show(); f:Raise() end
@@ -53,11 +54,10 @@ local function createToggleButton()
     b:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_LEFT")
         GameTooltip:SetText("WoW Legends Player", 1, 0.79, 0.30)
-        GameTooltip:AddLine("Click to toggle the player panel.", 1, 1, 1)
-        GameTooltip:AddLine("Build & command your bot party, set roles,", 0.8, 0.8, 0.8)
-        GameTooltip:AddLine("run dungeons, tune XP, Companion, Hardcore.", 0.8, 0.8, 0.8)
-        GameTooltip:AddLine("SHIFT-drag to move this button.", 0.7, 0.7, 0.7)
-        GameTooltip:AddLine("/wlp reset to recenter everything.", 0.5, 0.5, 0.5)
+        GameTooltip:AddLine(T("Click to toggle the player panel."), 1, 1, 1)
+        GameTooltip:AddLine(T("Build & command your bot party, set roles, run dungeons, tune XP, Companion, Hardcore."), 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine(T("SHIFT-drag to move this button."), 0.7, 0.7, 0.7)
+        GameTooltip:AddLine(T("/wlp reset to recenter everything."), 0.5, 0.5, 0.5)
         GameTooltip:Show()
     end)
     b:SetScript("OnLeave", function() GameTooltip:Hide() end)

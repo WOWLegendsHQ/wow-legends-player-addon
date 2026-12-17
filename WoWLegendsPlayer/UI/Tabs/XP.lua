@@ -3,6 +3,7 @@
 -- own cap (Core/XPRate.lua) + Apply, plus set / view / enable / disable / reset rows.
 
 local addonName, WLP = ...
+local T, TF = WLP.T, WLP.TF
 
 local Rows = {
     { id="xp_view", label="View XP rate", format=".xp view", wl=true, group="XP",
@@ -19,13 +20,10 @@ local Rows = {
 }
 
 local function xpBuilder(parent)
-    local info = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    info:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
-    info:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
-    info:SetJustifyH("LEFT")
+    local info = WLP.CreateParagraph(parent, 8, -8, 740)
     info:SetText(WLP.colors.muted ..
-        "Set your own leveling pace. 1 = Blizzlike, up to the realm's maximum. "
-        .. "Drag the slider and hit Apply." .. WLP.colors.reset)
+        T("Set your own leveling pace. 1 = Blizzlike, up to the realm's maximum. Drag the slider and hit Apply.")
+        .. WLP.colors.reset)
 
     local hdr = WLP.CreateSectionHeader(parent, "Set your XP rate")
     hdr:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -(8 + info:GetStringHeight() + 14))
@@ -39,13 +37,13 @@ local function xpBuilder(parent)
     slider:SetValue(1)
     local sName = slider:GetName()
     if _G[sName .. "Low"]  then _G[sName .. "Low"]:SetText("1x") end
-    if _G[sName .. "Text"] then _G[sName .. "Text"]:SetText("XP rate: 1x") end
+    if _G[sName .. "Text"] then _G[sName .. "Text"]:SetText(TF("XP rate: %sx", 1)) end
     slider:SetScript("OnValueChanged", function(self)
         local v = math.floor(self:GetValue() + 0.5)
-        if _G[self:GetName() .. "Text"] then _G[self:GetName() .. "Text"]:SetText("XP rate: " .. v .. "x") end
+        if _G[self:GetName() .. "Text"] then _G[self:GetName() .. "Text"]:SetText(TF("XP rate: %sx", v)) end
     end)
 
-    local apply = WLP.MakeFlatButton(parent, 110, 24, "Apply rate", { justify = "CENTER" })
+    local apply = WLP.MakeFlatButton(parent, 110, 24, T("Apply rate"), { justify = "CENTER" })
     apply:SetPoint("LEFT", slider, "RIGHT", 24, 0)
     apply:SetScript("OnClick", function()
         local v = math.floor(slider:GetValue() + 0.5)
@@ -54,6 +52,8 @@ local function xpBuilder(parent)
 
     local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", slider, "BOTTOMLEFT", 0, -10)
+    hint:SetWidth(720)
+    hint:SetJustifyH("LEFT")
 
     -- The slider ends at the realm's cap and follows the rate the server reports.
     local shownRate
@@ -61,7 +61,7 @@ local function xpBuilder(parent)
         local cap = math.max(1, math.floor(WLP.XPRate.Cap()))
         slider:SetMinMaxValues(1, cap)
         if _G[sName .. "High"] then _G[sName .. "High"]:SetText(cap .. "x") end
-        hint:SetText("This realm's maximum: " .. cap .. "x (read from the server's login message; 10x until it has been seen).")
+        hint:SetText(TF("This realm's maximum: %sx (read from the server's login message; 10x until it has been seen).", cap))
         local rate = WLP.XPRate.rate
         if rate and rate ~= shownRate then
             shownRate = rate

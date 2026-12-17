@@ -40,6 +40,7 @@ WLP.ResolveArg = function(v, arg)
     return v
 end
 
+assert(loadfile(BASE .. "/Core/Locale.lua"))("WoWLegendsPlayer", WLP)
 local chunk = assert(loadfile(BASE .. "/Core/CommandRunner.lua"))
 chunk("WoWLegendsPlayer", WLP)
 

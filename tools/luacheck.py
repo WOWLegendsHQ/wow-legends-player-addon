@@ -8,6 +8,9 @@ client font has no glyph for them. Comments are free to use whatever they like
 (and this file's neighbours do), so the sweep looks only at string literals,
 which is where the damage happens.
 
+Language files (Locales/) may use the letters of their language - umlauts and
+accents were seen in the client on 2026-12-17 - but not typographic signs.
+
     pip install luaparser
     python tools/luacheck.py            # checks ../WoWLegendsPlayer
     python tools/luacheck.py <dir>      # checks a specific directory
@@ -24,15 +27,19 @@ STRINGS = re.compile(r'"((?:[^"\\\n]|\\.)*)"' r"|'((?:[^'\\\n]|\\.)*)'", re.M)
 LONG_STRINGS = re.compile(r"\[(=*)\[(.*?)\]\1\]", re.S)
 
 
-def non_ascii_strings(src):
+def bad_char(ch, letters_ok):
+    return ord(ch) > 127 and not (letters_ok and ch.isalpha())
+
+
+def non_ascii_strings(src, letters_ok=False):
     """[(line, text)] for every string literal holding a non-ASCII character."""
     out = []
     for m in STRINGS.finditer(src):
         text = m.group(1) if m.group(1) is not None else m.group(2)
-        if text and any(ord(ch) > 127 for ch in text):
+        if text and any(bad_char(ch, letters_ok) for ch in text):
             out.append((src.count("\n", 0, m.start()) + 1, text.strip()))
     for m in LONG_STRINGS.finditer(src):
-        if any(ord(ch) > 127 for ch in m.group(2)):
+        if any(bad_char(ch, letters_ok) for ch in m.group(2)):
             out.append((src.count("\n", 0, m.start()) + 1, m.group(2).strip()[:60]))
     return out
 
@@ -50,7 +57,7 @@ for f in files:
         print("FAIL " + rel + "  -> " + (str(e).splitlines() or [""])[0])
         continue
 
-    hits = non_ascii_strings(src)
+    hits = non_ascii_strings(src, rel.startswith("Locales" + os.sep))
     if hits:
         nonascii += len(hits)
         print("FONT " + rel)

@@ -46,6 +46,15 @@ It shares its look and feel with the **[GM addon](https://github.com/WOWLegendsH
 
 ---
 
+## Languages
+**English** and **German** are included. The addon follows your game client; the box at the bottom right of the window (or `/wlp lang deDE`) picks another one.
+
+Want it in your language? Copy `Locales/enUS.lua`, rename the copy (e.g. `frFR.lua`), translate the right-hand side and restart the game. Nothing else has to be changed, and whatever you leave out stays English. The steps are in [`Locales/README.txt`](WoWLegendsPlayer/Locales/README.txt). Send us your file and we ship it with your name.
+
+Commands, the phrases your bots listen to and the server's own replies stay English.
+
+---
+
 ## Install
 
 1. Download **[`WoWLegendsPlayer.zip`](https://github.com/WOWLegendsHQ/wow-legends-player-addon/releases/latest/download/WoWLegendsPlayer.zip)**.
@@ -103,7 +112,7 @@ A coloured pip on each row shows the kind of command: cyan = your command (`.`),
 
 ### Slash commands
 
-`/wlp` (also `/bots`, `/wlplayer`) toggles the panel. Sub-commands: `reset` (recenter panel + button), `show` / `hide`, `debug` (module load status), `bubbles` (turn speech over enemy nameplates off / on; `bubbles on` / `bubbles off` set it).
+`/wlp` (also `/bots`, `/wlplayer`) toggles the panel. Sub-commands: `reset` (recenter panel + button), `show` / `hide`, `debug` (module load status), `bubbles` (turn speech over enemy nameplates off / on; `bubbles on` / `bubbles off` set it), `lang deDE` (choose the language; `lang auto` follows the game client).
 
 ---
 

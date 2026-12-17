@@ -173,5 +173,5 @@ function NB.SetEnabled(on)
     if not on then
         for plate, b in pairs(byPlate) do release(b) end
     end
-    WLP.Print("speech over enemy nameplates: " .. (on and "ON" or "OFF"))
+    WLP.Print(on and WLP.T("speech over enemy nameplates: ON") or WLP.T("speech over enemy nameplates: OFF"))
 end

@@ -77,14 +77,14 @@ function WLP.ToggleFavorite(def)
     local k = favKey(def)
     if d.favorites[k] then
         d.favorites[k] = nil
-        WLP.Print("unpinned " .. (def.label or k))
+        WLP.Print(WLP.TF("unpinned %s", WLP.T(def.label or k)))
     else
         local copy = {}
         for ck, cv in pairs(def) do
             if type(cv) ~= "function" then copy[ck] = cv end
         end
         d.favorites[k] = copy
-        WLP.Print("pinned " .. WLP.colors.brand .. (def.label or k) .. WLP.colors.reset .. " to Favorites")
+        WLP.Print(WLP.TF("pinned %s to Favorites", WLP.colors.brand .. WLP.T(def.label or k) .. WLP.colors.reset))
     end
     if WLP.RefreshFavoritesTab then WLP.RefreshFavoritesTab() end
 end

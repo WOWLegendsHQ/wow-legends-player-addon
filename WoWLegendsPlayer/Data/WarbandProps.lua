@@ -85,10 +85,10 @@ WLP.WarbandProps = {
     },
 }
 
--- Category names for the first dropdown.
+-- Categories for the first dropdown; the value is the English name.
 function WLP.WarbandProps.CategoryNames()
     local out = {}
-    for i, cat in ipairs(WLP.WarbandProps.categories) do out[i] = cat.name end
+    for i, cat in ipairs(WLP.WarbandProps.categories) do out[i] = { text = cat.name, value = cat.name } end
     return out
 end
 

@@ -94,6 +94,7 @@ end
 local WLP = { db = { nameplateBubbles = true } }
 WLP.Warn = function(m) error(m) end
 WLP.Print = function() end
+assert(loadfile(BASE .. "/Core/Locale.lua"))("WoWLegendsPlayer", WLP)
 local chunk = assert(loadfile(BASE .. "/Core/NameplateBubbles.lua"))
 chunk("WoWLegendsPlayer", WLP)
 local NB = WLP.NameplateBubbles

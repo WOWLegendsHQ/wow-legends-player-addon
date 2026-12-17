@@ -7,6 +7,7 @@
 -- Combat · Items · Dungeon.
 
 local addonName, WLP = ...
+local T, TF = WLP.T, WLP.TF
 
 -- def builders ---------------------------------------------------------------
 local function order(id, label, word, tooltip, args, danger)   -- $ bot order
@@ -90,7 +91,7 @@ local Recruit = {
         .. "Size: 5, 10, 20, 25 or 40. Name a dungeon (e.g. utgarde keep) and they wait at its entrance instead. On repack v1.9.0+ the owner can cap the size in the open world and in towns: to bring a full raid there, name the raid.\n"
         .. "Only your group leader can use it; not in battlegrounds or arenas. Nobody sees the line - the server swallows it. On by default; owners can turn it off (WowLegends.LfgAuto.Enabled).",
         { {key="size",placeholder="size",choices={"5","10","20","25","40"},width=70},
-          {key="dungeon",placeholder="dungeon (opt)",optional=true,width=130} }),
+          {key="dungeon",placeholder="dungeon (opt)",optional=true,width=100} }),
 }
 Recruit[2].swallowed = true   -- the server consumes $lfg; nobody hears it
 
@@ -133,8 +134,10 @@ local function buildSpecPicker(parent)
 
     local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", targetFS, "BOTTOMLEFT", 0, -8)
-    hint:SetText("Sends $talents spec <premade name>, then $autogear so the bot re-gears for the new spec.\n"
-        .. "Death knights: any tree tanks via Frost Presence + gear - no single tank build, so none is tagged.")
+    hint:SetWidth(720)
+    hint:SetJustifyH("LEFT")
+    hint:SetText(T("Sends $talents spec <premade name>, then $autogear so the bot re-gears for the new spec.")
+        .. "\n" .. T("Death knights: any tree tanks via Frost Presence + gear - no single tank build, so none is tagged."))
 
     -- Refresh label + choices for the current target.
     local function refresh()
@@ -143,12 +146,12 @@ local function buildSpecPicker(parent)
         local _, token = UnitClass("target")
         local choices = (name and isPlayer) and WLP.Specs.PremadeChoices(token) or nil
         if choices then
-            targetFS:SetText(WLP.colors.label .. "Bot: " .. WLP.colors.reset
+            targetFS:SetText(WLP.colors.label .. T("Bot:") .. " " .. WLP.colors.reset
                 .. WLP.colors.accent .. name .. WLP.colors.reset
                 .. WLP.colors.muted .. "  (" .. (UnitClass("target") or "?") .. ")" .. WLP.colors.reset)
             dd.SetChoices(choices)
         else
-            targetFS:SetText(WLP.colors.muted .. "Bot: target one of your bots" .. WLP.colors.reset)
+            targetFS:SetText(WLP.colors.muted .. T("Bot: target one of your bots") .. WLP.colors.reset)
             dd.SetChoices({})
         end
         dd.SetValue(nil)
@@ -157,7 +160,7 @@ local function buildSpecPicker(parent)
     dd:HookScript("OnClick", function()
         -- Opening with no valid target: say why the list is empty.
         if not (UnitName("target") and UnitIsPlayer and UnitIsPlayer("target")) then
-            WLP.Warn("target one of your bots first - the list shows that class's builds.")
+            WLP.Warn(T("target one of your bots first - the list shows that class's builds."))
         end
     end)
 
@@ -168,12 +171,13 @@ local function buildSpecPicker(parent)
         origSetValue(v)
         if not v then return end
         local bot = UnitName("target")
-        if WLP.IsBlank(bot) then WLP.Warn("no bot targeted."); return end
+        if WLP.IsBlank(bot) then WLP.Warn(T("no bot targeted.")); return end
         local _, token = UnitClass("target")
         WLP.RunBotOrder("talents spec " .. v, { scope = "whisper", bot = bot })
         WLP.RunBotOrder("autogear",           { scope = "whisper", bot = bot })
-        WLP.Print("sent " .. WLP.colors.brand .. WLP.Specs.PremadeLabel(token, v) .. WLP.colors.reset
-            .. " to " .. WLP.colors.accent .. bot .. WLP.colors.reset .. " (+ autogear).")
+        WLP.Print(TF("sent %s to %s (+ autogear).",
+            WLP.colors.brand .. WLP.Specs.PremadeLabel(token, v) .. WLP.colors.reset,
+            WLP.colors.accent .. bot .. WLP.colors.reset))
     end
 
     local watcher = CreateFrame("Frame", nil, parent)
@@ -182,7 +186,7 @@ local function buildSpecPicker(parent)
     parent:HookScript("OnShow", refresh)
     refresh()
 
-    return 8 + hdr:GetHeight() + 8 + 24 + 8 + 28   -- height used by the picker block
+    return 8 + hdr:GetHeight() + 8 + 24 + 8 + math.max(28, hint:GetStringHeight() + 4)   -- height used by the picker block
 end
 
 local function rolesBuilder(parent)
@@ -194,15 +198,12 @@ local function rolesBuilder(parent)
     -- Premade-name -> role reference (names verified against playerbots.conf).
     -- LayoutRows' return already spans from the panel top (it includes yTop).
     local y = -(used + 8)
-    local ref = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    ref:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, y)
-    ref:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, y)
-    ref:SetJustifyH("LEFT")
+    local ref = WLP.CreateParagraph(parent, 8, y, 730)
     ref:SetText(
-        WLP.colors.label .. "Pick a tank, a healer, and some DPS (premade names):" .. WLP.colors.reset .. "\n"
-        .. WLP.colors.accent .. "Tank" .. WLP.colors.reset .. " = prot pve (warrior/paladin), bear pve (druid) - DKs tank in any tree via Frost Presence + gear\n"
-        .. WLP.colors.good   .. "Heal" .. WLP.colors.reset .. " = holy pve / disc pve (paladin, priest), resto pve (druid/shaman)\n"
-        .. WLP.colors.muted  .. "Everything else is DPS; each build also has a pvp variant (arms pvp, resto pvp, ...). The dropdown above sends these exact names for you."
+        WLP.colors.label .. T("Pick a tank, a healer, and some DPS (premade names):") .. WLP.colors.reset .. "\n"
+        .. WLP.colors.accent .. T("Tank") .. WLP.colors.reset .. " = " .. T("prot pve (warrior/paladin), bear pve (druid) - DKs tank in any tree via Frost Presence + gear") .. "\n"
+        .. WLP.colors.good   .. T("Heal") .. WLP.colors.reset .. " = " .. T("holy pve / disc pve (paladin, priest), resto pve (druid/shaman)") .. "\n"
+        .. WLP.colors.muted  .. T("Everything else is DPS; each build also has a pvp variant (arms pvp, resto pvp, ...). The dropdown above sends these exact names for you.")
         .. WLP.colors.reset)
 end
 
@@ -285,16 +286,13 @@ end
 
 -- ─── DUNGEON: the guided run flow (§4) ─────────────────────────────────────
 local function dungeonBuilder(parent)
-    local info = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    info:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
-    info:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
-    info:SetJustifyH("LEFT")
+    local info = WLP.CreateParagraph(parent, 8, -8, 730)
     info:SetText(WLP.colors.muted ..
-        "The Dungeon Finder won't drag your bots inside - you summon them. Flow: build a party (Party tab) -> "
+        T("The Dungeon Finder won't drag your bots inside - you summon them. Flow: build a party (Party tab) -> "
         .. "set roles (Roles tab: a tank, a healer, dps) -> gear up -> walk in -> Summon party -> drive the fight. "
-        .. "On this realm bots usually auto-summon a few seconds after the leader zones in; Summon is the manual backup."
+        .. "On this realm bots usually auto-summon a few seconds after the leader zones in; Summon is the manual backup.")
         .. WLP.colors.reset .. "\n" .. WLP.colors.label
-        .. "Prefer hands-off? New in v1.4.0: the Dungeon Clear tab lets a tank bot run the whole dungeon for you."
+        .. T("Prefer hands-off? New in v1.4.0: the Dungeon Clear tab lets a tank bot run the whole dungeon for you.")
         .. WLP.colors.reset)
 
     local Steps = {
@@ -331,46 +329,53 @@ end
 -- buttons. Exact phrases are deterministic (work with NO AI configured);
 -- free-form sentences need an AI backend. Gated by WowLegends.AiCommand.Enabled.
 local function speakBuilder(parent)
+    local _, page = WLP.CreateScrollContent(parent)
+    page:SetWidth(700)
     local c = WLP.colors
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    fs:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
-    fs:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
-    fs:SetJustifyH("LEFT")
-    fs:SetText(
-        c.muted .. "New in v1.4.0: talk to your bots in plain English - no $ needed. The exact phrases below always work, "
-        .. "even with no AI configured; free-form sentences need an AI backend (Ollama / API key / hosted). "
-        .. "$ orders keep working regardless." .. c.reset .. "\n"
-        .. c.warn .. "Server gate: WowLegends.AiCommand.Enabled = 1 in mod_wowlegends.conf. If your bots only "
-        .. "chat back, the realm has it off." .. c.reset .. "\n\n"
-        .. c.label .. "Whisper a bot (no $):" .. c.reset .. "\n"
-        .. "  follow / stay / attack / flee / drink / eat / come here / go home\n"
-        .. "  attack the <mob name>  - finds the mob near YOU and targets it\n"
-        .. c.muted .. "  One ack whisper ('On it - right behind you.') or an honest refusal\n"
-        .. "  ('Pulling is a tank's job - I'm not built for it.')" .. c.reset .. "\n\n"
-        .. c.label .. "Say it to the group (party/raid/say/yell):" .. c.reset .. "\n"
-        .. "  everyone follow me / all of you attack the kobold miner / bots go home / you guys stay here\n"
-        .. c.muted .. "  One bot answers for the squad. Big calls (everyone go home, everyone grind) ask you to\n"
-        .. "  repeat within 45 s to confirm." .. c.reset .. "\n\n"
-        .. c.label .. "The Guide - walked escorts:" .. c.reset .. "\n"
-        .. "  take me to booty bay / guide me to the wailing caverns / take me to my quest\n"
-        .. "  lead me to an innkeeper / my trainer / a repair vendor / the auction house / a flight master\n"
-        .. c.muted .. "  The bot walks you there on roads (no teleport), yells if you fall behind, comes back for you.\n"
-        .. "  Same continent only. Cancel with $wl guide stop (or $follow / $stay)." .. c.reset .. "\n\n"
-        .. c.label .. "The Sage - ask real data questions in a whisper:" .. c.reset .. "\n"
-        .. "  who sells Refreshing Spring Water? / where is Mankrik? / what does [linked quest] reward?\n"
-        .. "  price of the Bronze Tube?\n"
-        .. c.muted .. "  Answers are grounded in this server's actual vendors, prices and spawns.\n"
-        .. "  Needs AI chat configured; the Sage itself is free and on by default." .. c.reset .. "\n\n"
-        .. c.label .. "Ask for a group out loud (new in v1.6.0):" .. c.reset .. "\n"
-        .. "  lfg / lfg 10 / looking for group / need a group   - said in /say or /yell, not whispered\n"
-        .. c.muted .. "  Nearby bots who fit whisper you. Button + details on the Party sub-tab. Silence\n"
-        .. "  usually means the realm has it off (WowLegends.LfgNatural.Enabled)." .. c.reset .. "\n\n"
-        .. c.label .. "Dungeon banter (new in v1.8.0):" .. c.reset .. "\n"
-        .. "  banter off / banter on   - said in party chat, no $\n"
-        .. c.muted .. "  Party bots comment on boss pulls, kills and wipes, never mid-fight. Off for one = off for the group." .. c.reset .. "\n\n"
-        .. c.muted .. "Also new in v1.4.0, no commands needed: healers now save YOU first (Triage Healer), per-bot\n"
-        .. "voice personalities (Voice Cards), no more chat spam (Speech Governor), and bots walk real roads\n"
-        .. "world-wide (Legend Roads)." .. c.reset)
+    local lines = {}
+    local function put(color, text) lines[#lines + 1] = color .. text .. c.reset end
+    local function head(text) lines[#lines + 1] = ""; put(c.label, text) end
+    local function note(text) put(c.muted, text) end
+    -- What the player types: the server knows these words in English only, so
+    -- they are never translated. `after` is an explanation behind them.
+    local function phrase(words, after) lines[#lines + 1] = "  " .. words .. (after and ("  - " .. after) or "") end
+
+    note(T("New in v1.4.0: talk to your bots in plain English - no $ needed. The exact phrases below always work, even with no AI configured; free-form sentences need an AI backend (Ollama / API key / hosted). $ orders keep working regardless."))
+    put(c.warn, T("Server gate: WowLegends.AiCommand.Enabled = 1 in mod_wowlegends.conf. If your bots only chat back, the realm has it off."))
+
+    head(T("Whisper a bot (no $):"))
+    phrase("follow / stay / attack / flee / drink / eat / come here / go home")
+    phrase("attack the <mob name>", T("finds the mob near YOU and targets it"))
+    note(T("One ack whisper ('On it - right behind you.') or an honest refusal ('Pulling is a tank's job - I'm not built for it.')"))
+
+    head(T("Say it to the group (party/raid/say/yell):"))
+    phrase("everyone follow me / all of you attack the kobold miner / bots go home / you guys stay here")
+    note(T("One bot answers for the squad. Big calls (everyone go home, everyone grind) ask you to repeat within 45 s to confirm."))
+
+    head(T("The Guide - walked escorts:"))
+    phrase("take me to booty bay / guide me to the wailing caverns / take me to my quest")
+    phrase("lead me to an innkeeper / my trainer / a repair vendor / the auction house / a flight master")
+    note(T("The bot walks you there on roads (no teleport), yells if you fall behind, comes back for you. Same continent only. Cancel with $wl guide stop (or $follow / $stay)."))
+
+    head(T("The Sage - ask real data questions in a whisper:"))
+    phrase("who sells Refreshing Spring Water? / where is Mankrik? / what does [linked quest] reward?")
+    phrase("price of the Bronze Tube?")
+    note(T("Answers are grounded in this server's actual vendors, prices and spawns. Needs AI chat configured; the Sage itself is free and on by default."))
+
+    head(T("Ask for a group out loud (new in v1.6.0):"))
+    phrase("lfg / lfg 10 / looking for group / need a group", T("said in /say or /yell, not whispered"))
+    note(T("Nearby bots who fit whisper you. Button + details on the Party sub-tab. Silence usually means the realm has it off (WowLegends.LfgNatural.Enabled)."))
+
+    head(T("Dungeon banter (new in v1.8.0):"))
+    phrase("banter off / banter on", T("said in party chat, no $"))
+    note(T("Party bots comment on boss pulls, kills and wipes, never mid-fight. Off for one = off for the group."))
+
+    lines[#lines + 1] = ""
+    note(T("Also new in v1.4.0, no commands needed: healers now save YOU first (Triage Healer), per-bot voice personalities (Voice Cards), no more chat spam (Speech Governor), and bots walk real roads world-wide (Legend Roads)."))
+
+    local fs = WLP.CreateParagraph(page, 8, -8, 684)
+    fs:SetText(table.concat(lines, "\n"))
+    page:SetHeight(fs:GetStringHeight() + 20)
 end
 
 -- ─── Tab assembly: scope bar + sub-tabs ────────────────────────────────────

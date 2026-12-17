@@ -246,13 +246,16 @@ def load(lua, base):
     ns = lua.table()
     toc = open(os.path.join(base, name + ".toc"), encoding="utf-8-sig").read()
     for rel in re.findall(r"^([^#\s].*\.lua)\s*$", toc, re.M):
-        lua.globals().LOAD_PATH = os.path.join(base, rel.replace("\\", os.sep)).replace("\\", "/")
+        path = os.path.join(base, rel.replace("\\", os.sep))
+        if re.match(r"Locales\\", rel) and not os.path.exists(path):
+            continue                     # a language nobody has written yet: the game skips it too
+        lua.globals().LOAD_PATH = path.replace("\\", "/")
         lua.globals().LOAD_NS, lua.globals().LOAD_NAME = ns, name
         lua.execute("assert(loadfile(LOAD_PATH))(LOAD_NAME, LOAD_NS)")
     return ns
 
 
-def world(order, realm):
+def world(order, realm, saved=None):
     lua = LuaRuntime(unpack_returned_tuples=True)
     lua.execute(STUB)
     g = lua.globals()
@@ -263,6 +266,8 @@ def world(order, realm):
         ns = load(lua, base)
         seen[os.path.basename(base)] = ns
         replaced = g.replaced()
+    if saved:
+        lua.execute("WoWLegendsPlayer_DB = " + saved)      # as after a login with saved settings
     for base in order:
         g.fire("ADDON_LOADED", os.path.basename(base))
     g.fire("PLAYER_LOGIN")
@@ -357,6 +362,15 @@ def main():
         check(tag + ": older realm, no Lua error", not list(g.ERRORS.values()))
         for e in g.ERRORS.values():
             print("  ERROR", e)
+
+    # ── saved settings: the window comes back as it was left, in the saved language ──
+    for shown in ("true", "false"):
+        g, P, U, _ = world([PLAYER, ui], "new", '{ language = "deDE", frame = { shown = %s } }' % shown)
+        main = g.WoWLegendsPlayer_MainFrame
+        check("window left %s comes back so" % shown, bool(main.IsVisible(main)) == (shown == "true"))
+        main.Show(main)
+        check("German is on screen", P.locale == "deDE" and g.onScreen("Begleiter"))
+        check("language change, no Lua error", not list(g.ERRORS.values()))
 
     for f in fails:
         print("FAILED:", f)

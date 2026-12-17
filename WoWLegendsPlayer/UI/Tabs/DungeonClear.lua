@@ -10,6 +10,7 @@
 -- work anywhere. Chat announcements arrive via Core/DungeonClear.lua.
 
 local addonName, WLP = ...
+local T = WLP.T
 
 -- $ run controls (party chat; in-dungeon only).
 local function dc(id, label, word, tooltip, args)
@@ -51,14 +52,11 @@ local InfoRows = {
 }
 
 local function dcBuilder(parent)
-    local info = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    info:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
-    info:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
-    info:SetJustifyH("LEFT")
+    local info = WLP.CreateParagraph(parent, 8, -8, 740)
     info:SetText(WLP.colors.muted ..
-        "New in v1.4.0: a TANK BOT runs the dungeon while you play along as a follower. Commands drive your group's "
+        T("New in v1.4.0: a TANK BOT runs the dungeon while you play along as a follower. Commands drive your group's "
         .. "elected tank bot (any real player in its group can issue them); you can't manually steer the tank while a "
-        .. "run is on. Run controls work inside the dungeon; the dot-commands on the right work anywhere."
+        .. "run is on. Run controls work inside the dungeon; the dot-commands on the right work anywhere.")
         .. WLP.colors.reset)
 
     local yTop = 8 + info:GetStringHeight() + 14
@@ -67,16 +65,13 @@ local function dcBuilder(parent)
     local usedR = WLP.LayoutRows(parent, InfoRows,   { yTop = yTop, x = 380, columnWidth = 368,
         sectionTitle = "Info & extras (. - work anywhere)" })
 
-    local notes = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    notes:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -(math.max(usedL, usedR) + 12))
-    notes:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -(math.max(usedL, usedR) + 12))
-    notes:SetJustifyH("LEFT")
+    local notes = WLP.CreateParagraph(parent, 8, -(math.max(usedL, usedR) + 12), 740)
     notes:SetText(
-        WLP.colors.good .. "This addon prints the tank's run announcements in your chat as [DungeonClear] lines"
-        .. WLP.colors.reset .. WLP.colors.muted .. " - they ride a hidden addon channel a stock client never shows. "
-        .. "Error refusals arrive as normal whispers either way.\nIf the server has Dungeon Clear disabled "
-        .. "(DungeonClear.Enable = 0 in mod_dungeon_clear.conf), .dc refuses with an honest message and the chat "
-        .. "commands do nothing." .. WLP.colors.reset)
+        WLP.colors.good .. T("This addon prints the tank's run announcements in your chat as [DungeonClear] lines.")
+        .. WLP.colors.reset .. WLP.colors.muted .. " "
+        .. T("They ride a hidden addon channel a stock client never shows. Error refusals arrive as normal whispers either way.")
+        .. "\n" .. T("If the server has Dungeon Clear disabled (DungeonClear.Enable = 0 in mod_dungeon_clear.conf), .dc refuses with an honest message and the chat commands do nothing.")
+        .. WLP.colors.reset)
 end
 
 WLP.RegisterTab({

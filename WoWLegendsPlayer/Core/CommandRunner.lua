@@ -4,6 +4,7 @@
 --   • bot orders ($word) → whisper one bot, or party/raid chat for all your bots
 
 local addonName, WLP = ...
+local T, TF = WLP.T, WLP.TF
 
 -- Deliver a dot-command. AzerothCore (like TrinityCore) intercepts messages
 -- that begin with the command prefix in the chat handler BEFORE they are
@@ -23,7 +24,7 @@ function WLP.RunCommand(line, opts)
     opts = opts or {}
     -- Hardcore opt-in is irreversible — always confirm, regardless of the toggle.
     if opts.hardcore then
-        local dialog = StaticPopup_Show("WLP_CONFIRM_HARDCORE", UnitName("player") or "this character")
+        local dialog = StaticPopup_Show("WLP_CONFIRM_HARDCORE", UnitName("player") or T("this character"))
         if dialog then dialog.data = line end
         return
     end
@@ -63,7 +64,7 @@ function WLP.RunBotOrder(text, opts)
     if scope == "whisper" then
         local bot = opts.bot
         if WLP.IsBlank(bot) then bot = UnitName("target") end
-        if WLP.IsBlank(bot) then WLP.Warn("no bot targeted - target a bot to whisper the order, or switch scope to All my bots."); return end
+        if WLP.IsBlank(bot) then WLP.Warn(T("no bot targeted - target a bot to whisper the order, or switch scope to All my bots.")); return end
         SendChatMessage(text, "WHISPER", nil, bot)
     else
         local inRaid  = GetNumRaidMembers and GetNumRaidMembers() > 0
@@ -71,7 +72,7 @@ function WLP.RunBotOrder(text, opts)
         if not inRaid and not inParty then
             -- Solo: a PARTY/RAID line is silently dropped, so the order would
             -- vanish with no feedback. Tell the player what to do instead.
-            WLP.Warn("you have no group - \"All my bots\" orders need your bots in your party/raid. Add bots (Party tab), or switch scope to Targeted bot (whisper).")
+            WLP.Warn(T("you have no group - \"All my bots\" orders need your bots in your party/raid. Add bots (Party tab), or switch scope to Targeted bot (whisper)."))
             return
         end
         SendChatMessage(text, inRaid and "RAID" or "PARTY")
@@ -82,7 +83,7 @@ end
 -- Build a command string from a def + a table of arg values keyed by arg.key.
 -- Returns (string) or (nil, errorMessage).
 function WLP.BuildLine(def, values)
-    if not def or not def.format then return nil, "no command" end
+    if not def or not def.format then return nil, T("no command") end
     local args = def.args or {}
     if #args == 0 then return def.format end
 
@@ -93,12 +94,12 @@ function WLP.BuildLine(def, values)
             if arg.optional then
                 v = arg.default or ""
             else
-                return nil, "missing: " .. (arg.placeholder or arg.key)
+                return nil, TF("missing: %s", T(arg.placeholder or arg.key))
             end
         end
         if arg.numeric and not WLP.IsBlank(v) then
             local n = tonumber(v)
-            if not n then return nil, (arg.placeholder or arg.key) .. " must be a number" end
+            if not n then return nil, TF("%s must be a number", T(arg.placeholder or arg.key)) end
             v = tostring(n)
         end
         resolved[i] = v
@@ -126,7 +127,7 @@ function WLP.PreviewLine(def, values)
     local line = def.format or ""
     for _, arg in ipairs(def.args or {}) do
         local v = values and values[arg.key]
-        local sub = (v and v ~= "" and v) or ("<" .. (arg.placeholder or arg.key) .. ">")
+        local sub = (v and v ~= "" and v) or ("<" .. T(arg.placeholder or arg.key) .. ">")
         line = line:gsub("%%s", sub:gsub("%%", "%%%%"), 1)
     end
     if def.send == "bot" and line:sub(1, 1) ~= "$" then line = "$" .. line end

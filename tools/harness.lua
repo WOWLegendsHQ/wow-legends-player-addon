@@ -90,6 +90,8 @@ for _, n in ipairs({ "GameFontNormal", "GameFontNormalSmall", "GameFontNormalLar
     _G[n] = {}
 end
 
+GetLocale = function() return LOCALE or "enUS" end
+ReloadUI = function() end
 GetTime = function() return 0 end
 GetAddOnMetadata = function(_, key) return key == "Version" and "0.1.0" or "x" end
 SendChatMessage = function() end
@@ -127,16 +129,18 @@ UIDropDownMenu_SetText = function() end
 UIDropDownMenu_SetSelectedValue = function() end
 
 -- ─── Load addon in TOC order ────────────────────────────────────────────────
-local files = {
-    "Core/Init.lua", "Core/Util.lua", "Core/SavedVars.lua", "Core/CommandRunner.lua",
-    "Core/DungeonClear.lua", "Core/Warband.lua", "Core/XPRate.lua",
-    "Core/NameplateBubbles.lua",
-    "Data/Specs.lua", "Data/WarbandProps.lua",
-    "UI/ConfirmDialog.lua", "UI/Widgets.lua", "UI/MainFrame.lua",
-    "UI/Tabs/Companion.lua", "UI/Tabs/Bots.lua", "UI/Tabs/DungeonClear.lua",
-    "UI/Tabs/Warband.lua", "UI/Tabs/XP.lua", "UI/Tabs/Hardcore.lua",
-    "UI/Tabs/Favorites.lua", "UI/Tabs/History.lua", "UI/ToggleButton.lua",
-}
+-- The list comes from the TOC itself. Language files that do not exist are
+-- skipped, as in the game.
+local files = {}
+for raw in io.lines(BASE .. "/WoWLegendsPlayer.toc") do
+    local line = raw:gsub("[\r\n]+$", "")
+    if line:match("%.lua$") and not line:match("^#") then
+        local rel = line:gsub("\\", "/")
+        local fh = io.open(BASE .. "/" .. rel, "r")
+        if fh then fh:close() end
+        if fh or not rel:match("^Locales/") then files[#files + 1] = rel end
+    end
+end
 
 local WLP = {}
 for _, rel in ipairs(files) do
@@ -169,11 +173,44 @@ end
 if WLP.LayoutRows then
     for _, rpc in ipairs({ 2, 3 }) do
         local fake = {}
-        for i = 1, rpc * 2 do fake[i] = { id = "t" .. i, label = "t", format = ".x", group = "g" } end
+        for i = 1, rpc * 2 do fake[i] = { id = "t" .. i, label = "Bots", format = ".x", group = "g" } end
         local h = WLP.LayoutRows(newFrame(), fake, { yTop = 8, rowsPerColumn = rpc, columnWidth = 372 })
         if not h or h < 70 then
             table.insert(ERRORS, "LayoutRows height collapse: " .. (rpc * 2) .. " rows / " .. rpc .. "-col returned " .. tostring(h))
         end
+    end
+end
+
+-- ─── Collect every text that goes through WLP.T() (tools/gen_locale.py) ─────
+-- TEXTS = { { tab id, text }, ... } in the order of the screen.
+TEXTS = {}
+if COLLECT then
+    local ctx = "shared"
+    local seen = {}
+    WLP._CollectTexts(function(text)
+        if not seen[text] then seen[text] = true; TEXTS[#TEXTS + 1] = { ctx, text } end
+    end)
+    for _, tab in ipairs(WLP.tabs) do WLP.T(tab.label) end
+    for _, tab in ipairs(WLP.tabs) do
+        local build = tab.builder
+        tab.builder = function(...) ctx = tab.id; local ok, err = pcall(build, ...); ctx = "shared"; if not ok then error(err, 0) end end
+    end
+    local row = WLP.CreateCommandRow
+    WLP.CreateCommandRow = function(parent, def)
+        WLP.T(def.label or def.id)
+        for _, a in ipairs(def.args or {}) do
+            WLP.T(a.placeholder or a.key)
+            if type(a.choices) == "table" then
+                for _, c in ipairs(a.choices) do if type(c) == "table" and not c.raw then WLP.T(c.text) end end
+            end
+        end
+        if not def.tooltipDone then WLP.T(def.tooltip) end
+        return row(parent, def)
+    end
+    local choice = WLP.CreateChoice
+    WLP.CreateChoice = function(parent, w, h, choices, ...)
+        for _, c in ipairs(choices or {}) do if type(c) == "table" and not c.raw then WLP.T(c.text) end end
+        return choice(parent, w, h, choices, ...)
     end
 end
 
@@ -202,11 +239,24 @@ for i = 1, n do
     end
 end
 
+-- Hover over everything once (tooltips).
+for i = 1, n do
+    local f = FRAMES[i]
+    local fn = f._scripts and f._scripts.OnEnter
+    if fn then
+        local ok, err = pcall(fn, f)
+        if not ok then table.insert(CLICK_ERRORS, "OnEnter: " .. tostring(err)) end
+    end
+end
+
 -- ─── Report ─────────────────────────────────────────────────────────────────
 RESULT = {
     tabs = WLP.tabs and #WLP.tabs or 0,
+    locale = WLP.locale,
     errors = ERRORS,
     fmt_errors = FMT_ERRORS,
     click_errors = CLICK_ERRORS,
     chat = MSGS,
 }
+
+WLP_TEST = WLP

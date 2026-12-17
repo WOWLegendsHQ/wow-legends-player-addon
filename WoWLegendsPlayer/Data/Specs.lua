@@ -125,16 +125,14 @@ S.premade = {
     },
 }
 
--- Dropdown-ready {text, value} choices for a class token ("WARRIOR", ...).
+-- Dropdown-ready {text, suffix, value} choices for a class token ("WARRIOR", ...).
 -- Tank/Healer builds are tagged in the text; returns nil for unknown tokens.
 function S.PremadeChoices(classToken)
     local list = S.premade[classToken or ""]
     if not list then return nil end
     local out = {}
     for i, e in ipairs(list) do
-        local text = e.label
-        if e.role then text = text .. " - " .. e.role end
-        out[i] = { text = text, value = e.send }
+        out[i] = { text = e.label, suffix = e.role and (" - " .. WLP.T(e.role)) or nil, value = e.send }
     end
     return out
 end
@@ -142,7 +140,7 @@ end
 -- Friendly label for an exact premade send-name (for confirmations).
 function S.PremadeLabel(classToken, send)
     for _, e in ipairs(S.premade[classToken or ""] or {}) do
-        if e.send == send then return e.label end
+        if e.send == send then return WLP.T(e.label) end
     end
     return send
 end

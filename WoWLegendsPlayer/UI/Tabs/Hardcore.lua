@@ -5,6 +5,7 @@
 -- in-game (run it twice within 30s).
 
 local addonName, WLP = ...
+local T = WLP.T
 
 local Rows = {
     { id="hc_on", label="Enable Hardcore", format=".hardcore on", wl=true, group="Hardcore", hardcore=true,
@@ -26,14 +27,11 @@ local Bounty = {
 }
 
 local function hardcoreBuilder(parent)
-    local info = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    info:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
-    info:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -8, -8)
-    info:SetJustifyH("LEFT")
+    local info = WLP.CreateParagraph(parent, 8, -8, 740)
     info:SetText(
-        WLP.colors.danger .. "Permadeath." .. WLP.colors.reset .. " "
-        .. WLP.colors.muted .. "Opt a level-1 character into Hardcore and a single death ends it forever - there is no undo. "
-        .. "Hardcore players can also challenge each other to a lethal Mak'gora duel." .. WLP.colors.reset)
+        WLP.colors.danger .. T("Permadeath.") .. WLP.colors.reset .. " "
+        .. WLP.colors.muted .. T("Opt a level-1 character into Hardcore and a single death ends it forever - there is no undo. "
+        .. "Hardcore players can also challenge each other to a lethal Mak'gora duel.") .. WLP.colors.reset)
 
     local rowsTop = 8 + info:GetStringHeight() + 16
     local used = WLP.LayoutRows(parent, Rows, { yTop = rowsTop, x = 8,
@@ -41,11 +39,9 @@ local function hardcoreBuilder(parent)
     WLP.LayoutRows(parent, Bounty, { yTop = rowsTop, x = 380, columnWidth = 368,
         sectionTitle = "Most Wanted (created by Cazius)" })
 
-    local warn = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    warn:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -(rowsTop + used + 12))
-    warn:SetJustifyH("LEFT")
+    local warn = WLP.CreateParagraph(parent, 8, -(rowsTop + used + 12), 740)
     warn:SetText(WLP.colors.warn ..
-        "Enabling Hardcore asks you to confirm here, then the server asks again in-game (run .hardcore on twice within 30s)."
+        T("Enabling Hardcore asks you to confirm here, then the server asks again in-game (run .hardcore on twice within 30s).")
         .. WLP.colors.reset)
 end
 
