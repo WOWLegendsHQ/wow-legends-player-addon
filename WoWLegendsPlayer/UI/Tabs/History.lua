@@ -11,7 +11,7 @@ WLP.RegisterTab({
         top:SetPoint("TOPLEFT", parent, "TOPLEFT", 4, -4)
         top:SetPoint("TOPRIGHT", parent, "TOPRIGHT", -4, -4)
         top:SetHeight(24)
-        local hint = top:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+        local hint = WLP.FontString(top, "OVERLAY", "GameFontNormalSmall")
         hint:SetPoint("LEFT", top, "LEFT", 4, 0)
         hint:SetText(WLP.colors.muted .. T("Click a line to re-run it.") .. WLP.colors.reset)
         local clear = WLP.MakeFlatButton(top, 110, 20, T("Clear history"), { justify = "CENTER" })
@@ -23,7 +23,7 @@ WLP.RegisterTab({
         area:SetPoint("BOTTOMRIGHT", parent, "BOTTOMRIGHT", 0, 0)
         local scroll, content = WLP.CreateScrollContent(area)
 
-        local empty = content:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+        local empty = WLP.FontString(content, "OVERLAY", "GameFontDisable")
         empty:SetPoint("TOP", content, "TOP", 0, -40)
         empty:SetText(T("No commands sent yet this session."))
 

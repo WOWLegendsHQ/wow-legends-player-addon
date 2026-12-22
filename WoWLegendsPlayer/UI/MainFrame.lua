@@ -67,7 +67,7 @@ local function buildAllTabs()
     for i, tab in ipairs(WLP.tabs) do
         local label = T(tab.label)
         if tab.wl then label = "* " .. label end
-        local btn = WLP.MakeFlatButton(rail, RAIL_W - 12, 30, label, { padLeft = 10, font = "GameFontNormal" })
+        local btn = WLP.MakeFlatButton(rail, RAIL_W - 12, 30, label, { padLeft = 5, font = "GameFontNormal" })
         btn.bg:SetTexture(0, 0, 0, 0)
 
         -- Left selection accent bar (shown only on the active tab).
@@ -129,7 +129,7 @@ local function createMainFrame()
     header:SetHeight(HEADER_H)
     WLP.ApplyBackdrop(header, "inset", 0.6, 0.06, 0.09, 0.12)
 
-    local title = header:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local title = WLP.FontString(header, "OVERLAY", "GameFontNormalLarge")
     title:SetPoint("LEFT", header, "LEFT", 12, 0)
     title:SetText(WLP.colors.brand .. "WoW Legends" .. WLP.colors.reset .. " " ..
         WLP.colors.white .. "Player" .. WLP.colors.reset ..
@@ -141,7 +141,7 @@ local function createMainFrame()
 
     -- Current-target readout — many things fall back to your target (the bot
     -- you whisper an order to, the character you add as a bot, etc.).
-    local targetFS = header:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local targetFS = WLP.FontString(header, "OVERLAY", "GameFontNormal")
     targetFS:SetPoint("RIGHT", close, "LEFT", -10, 0)
     local function updateTarget()
         local n = UnitName("target")
@@ -161,7 +161,7 @@ local function createMainFrame()
     footer:SetPoint("BOTTOMLEFT", f, "BOTTOMLEFT", 8, 4)
     footer:SetPoint("BOTTOMRIGHT", f, "BOTTOMRIGHT", -8, 4)
     footer:SetHeight(FOOTER_H)
-    local legend = footer:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local legend = WLP.FontString(footer, "OVERLAY", "GameFontNormalSmall")
     legend:SetPoint("LEFT", footer, "LEFT", 4, 0)
     legend:SetText(
         WLP.cats.player.color .. T(WLP.cats.player.name) .. WLP.colors.reset .. "   " ..
@@ -175,7 +175,7 @@ local function createMainFrame()
     end
     local lang = WLP.CreateChoice(footer, 120, 18, opts, "Language: auto", function(code)
         if code ~= WLP.db.language and WLP.SetLanguage(code) then WLP.AskReload() end
-    end)
+    end, true)
     lang:SetPoint("RIGHT", footer, "RIGHT", -4, 0)
     lang.SetValue(WLP.db.language)
     f.langChoice = lang

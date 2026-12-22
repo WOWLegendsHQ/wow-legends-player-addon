@@ -126,13 +126,13 @@ local function buildSpecPicker(parent)
     local hdr = WLP.CreateSectionHeader(parent, "Set spec per bot (pick from the list)")
     hdr:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
 
-    local targetFS = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local targetFS = WLP.FontString(parent, "OVERLAY", "GameFontNormalSmall")
     targetFS:SetPoint("TOPLEFT", parent, "TOPLEFT", 12, -(8 + hdr:GetHeight() + 8))
 
     local dd = WLP.CreateChoice(parent, 190, 24, {}, "target a bot first")
     dd:SetPoint("LEFT", targetFS, "RIGHT", 12, 0)
 
-    local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local hint = WLP.FontString(parent, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", targetFS, "BOTTOMLEFT", 0, -8)
     hint:SetWidth(720)
     hint:SetJustifyH("LEFT")
@@ -155,6 +155,7 @@ local function buildSpecPicker(parent)
             dd.SetChoices({})
         end
         dd.SetValue(nil)
+        if choices then dd.text:SetText(T("select")) end
     end
 
     dd:HookScript("OnClick", function()

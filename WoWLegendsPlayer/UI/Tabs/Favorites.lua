@@ -8,7 +8,7 @@ WLP.RegisterTab({
     builder = function(parent)
         local scroll, content = WLP.CreateScrollContent(parent)
 
-        local empty = content:CreateFontString(nil, "OVERLAY", "GameFontDisable")
+        local empty = WLP.FontString(content, "OVERLAY", "GameFontDisable")
         empty:SetPoint("TOP", content, "TOP", 0, -40)
         empty:SetText(WLP.T("No favorites yet.\nRight-click any command to pin it here."))
         empty:SetJustifyH("CENTER")

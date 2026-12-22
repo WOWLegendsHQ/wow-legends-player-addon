@@ -14,6 +14,8 @@ StaticPopupDialogs["WLP_CONFIRM_CMD"] = {
         local line = self.data
         if line and line ~= "" then WLP._ExecuteRaw(line) end
     end,
+    OnShow = WLP.PopupOnShow,
+    OnHide = WLP.PopupOnHide,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -32,6 +34,8 @@ StaticPopupDialogs["WLP_CONFIRM_CAMP_LEAVE"] = {
         WLP._ExecuteRaw(".camp leave confirm")
         if WLP.Warband then WLP.Warband.Probe(2) end
     end,
+    OnShow = WLP.PopupOnShow,
+    OnHide = WLP.PopupOnHide,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -49,6 +53,8 @@ StaticPopupDialogs["WLP_CONFIRM_HARDCORE"] = {
     OnAccept = function(self)
         if self.data and self.data ~= "" then WLP._ExecuteRaw(self.data) end
     end,
+    OnShow = WLP.PopupOnShow,
+    OnHide = WLP.PopupOnHide,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,
@@ -62,6 +68,8 @@ StaticPopupDialogs["WLP_RELOAD_UI"] = {
     button1 = YES,
     button2 = NO,
     OnAccept = function() ReloadUI() end,
+    OnShow = WLP.PopupOnShow,
+    OnHide = WLP.PopupOnHide,
     timeout = 0,
     whileDead = true,
     hideOnEscape = true,

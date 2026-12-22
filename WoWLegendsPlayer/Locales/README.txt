@@ -27,7 +27,8 @@ Good to know
 - Do not translate commands (.xp set 5, $follow) or words in <...> behind them.
 - Keep the names of buttons short (about 22 letters). The full name is always in
   the tooltip.
-- Russian, Korean and Chinese letters need a game client in that language.
+- Russian shows on every game client. Korean and Chinese letters need a game client
+  in that language.
 - An update of the addon can delete your file. Keep a copy, and send it to us:
   if we ship it, everybody gets it, with your name.
   https://github.com/WOWLegendsHQ/wow-legends-player-addon/issues

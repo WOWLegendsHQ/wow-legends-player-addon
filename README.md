@@ -47,7 +47,7 @@ It shares its look and feel with the **[GM addon](https://github.com/WOWLegendsH
 ---
 
 ## Languages
-**English** and **German** are included. The addon follows your game client; the box at the bottom right of the window (or `/wlp lang deDE`) picks another one.
+**English**, **Spanish**, **German** and **Russian** are included, and any other language can be added with one more file in `Locales`. The addon follows your game client (a Latin American client gets the Spanish texts); the box at the bottom right of the window (or `/wlp lang esES`) picks another one. Russian also shows on a client that is not Russian.
 
 Want it in your language? Copy `Locales/enUS.lua`, rename the copy (e.g. `frFR.lua`), translate the right-hand side and restart the game. Nothing else has to be changed, and whatever you leave out stays English. The steps are in [`Locales/README.txt`](WoWLegendsPlayer/Locales/README.txt). Send us your file and we ship it with your name.
 

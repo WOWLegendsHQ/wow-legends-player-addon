@@ -86,7 +86,7 @@ function M.GetObjectType(s) return s._kind end
 function M.GetRegions() end
 function M.GetChildren() end
 function M.GetFont() return "font", 12, "" end
-for _, n in ipairs({ "GetWidth", "GetHeight", "GetStringWidth", "GetStringHeight", "GetTop", "GetBottom", "GetLeft",
+for _, n in ipairs({ "GetWidth", "GetHeight", "GetStringWidth", "GetTextWidth", "GetStringHeight", "GetTop", "GetBottom", "GetLeft",
     "GetRight", "GetVerticalScroll", "GetVerticalScrollRange", "GetFrameLevel", "GetEffectiveScale", "GetScale" }) do
     M[n] = function() return 12 end
 end
@@ -127,6 +127,7 @@ GetTime = function() return NOW end
 time = os.time
 date = os.date
 GetLocale = function() return "enUS" end
+geterrorhandler = function() return function(e) ERRORS[#ERRORS + 1] = tostring(e) end end
 GetRealmName = function() return "Realm" end
 GetAddOnMetadata = function() return "0.0.0" end
 IsAddOnLoaded = function() return true end
@@ -364,13 +365,16 @@ def main():
             print("  ERROR", e)
 
     # ── saved settings: the window comes back as it was left, in the saved language ──
-    for shown in ("true", "false"):
-        g, P, U, _ = world([PLAYER, ui], "new", '{ language = "deDE", frame = { shown = %s } }' % shown)
+    for shown, code, word in (("true", "deDE", "Begleiter"), ("false", "deDE", "Begleiter"),
+                              ("true", "esES", "Compañero"), ("true", "ruRU", "Спутник")):
+        g, P, U, _ = world([PLAYER, ui], "new", '{ language = "%s", frame = { shown = %s } }' % (code, shown))
         main = g.WoWLegendsPlayer_MainFrame
         check("window left %s comes back so" % shown, bool(main.IsVisible(main)) == (shown == "true"))
         main.Show(main)
-        check("German is on screen", P.locale == "deDE" and g.onScreen("Begleiter"))
-        check("language change, no Lua error", not list(g.ERRORS.values()))
+        check("%s is on screen" % code, P.locale == code and g.onScreen(word))
+        check("%s, no Lua error" % code, not list(g.ERRORS.values()))
+        for e in g.ERRORS.values():
+            print("  ERROR", e)
 
     for f in fails:
         print("FAILED:", f)

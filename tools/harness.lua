@@ -36,7 +36,10 @@ function methods.SetID(self, n) self._id = n; return self end
 function methods.IsShown() return false end
 function methods.GetObjectType() return "Frame" end
 function methods.GetName(self) return self._name end
-function methods.CreateFontString() return newFrame() end
+function methods.CreateFontString() local f = newFrame(); f._isText = true; return f end
+function methods.GetFont(self) return self._file or "Fonts\\FRIZQT__.TTF", 10, "" end
+function methods.SetFont(self, file) self._file = file; return self end
+function methods.NumLines() return 2 end
 function methods.CreateTexture() return newFrame() end
 function methods.GetFontString(self) self._fs = self._fs or newFrame(); return self._fs end
 function methods.SetFontString(self, fs) self._fs = fs; return self end
@@ -76,6 +79,7 @@ end
 FrameMT = { __index = methods }
 
 -- ─── Globals ────────────────────────────────────────────────────────────────
+CreateFont = function(name) local f = newFrame(); _G[name] = f; return f end
 CreateFrame = function(_, name) local f = newFrame(); f._name = name; if name then _G[name] = f end; return f end
 UIParent = newFrame()
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, msg) table.insert(MSGS, msg or "") end }
@@ -223,6 +227,7 @@ local function fire(event, arg)
         end
     end
 end
+if SETTING then WoWLegendsPlayer_DB = { language = SETTING } end   -- chosen in the language box
 fire("ADDON_LOADED", "WoWLegendsPlayer")
 fire("PLAYER_LOGIN")
 
@@ -260,3 +265,4 @@ RESULT = {
 }
 
 WLP_TEST = WLP
+ALL_FRAMES = FRAMES

@@ -37,7 +37,7 @@ end
 
 -- ─── Section header ────────────────────────────────────────────────────────
 function WLP.CreateSectionHeader(parent, text)
-    local fs = parent:CreateFontString(nil, "OVERLAY", "GameFontNormalLarge")
+    local fs = WLP.FontString(parent, "OVERLAY", "GameFontNormalLarge")
     fs:SetText(WLP.colors.label .. T(text) .. WLP.colors.reset)
     return fs
 end
@@ -45,7 +45,7 @@ end
 -- A paragraph that wraps and grows downwards. ONE anchor plus a width: with a
 -- second anchor (TOPRIGHT) the 3.3.5a client cuts it off after one line ("...").
 function WLP.CreateParagraph(parent, x, y, width, font)
-    local fs = parent:CreateFontString(nil, "OVERLAY", font or "GameFontNormalSmall")
+    local fs = WLP.FontString(parent, "OVERLAY", font or "GameFontNormalSmall")
     fs:SetPoint("TOPLEFT", parent, "TOPLEFT", x, y)
     fs:SetWidth(width)
     fs:SetJustifyH("LEFT")
@@ -67,7 +67,7 @@ function WLP.MakeFlatButton(parent, w, h, text, opts)
     hl:SetAllPoints(b)
     hl:SetTexture(1, 1, 1, 0.16)
 
-    local fs = b:CreateFontString(nil, "OVERLAY", opts.font or "GameFontNormalSmall")
+    local fs = WLP.FontString(b, "OVERLAY", opts.font or "GameFontNormalSmall", opts.anyLetters)
     fs:SetPoint("LEFT", b, "LEFT", opts.padLeft or 6, 0)
     fs:SetPoint("RIGHT", b, "RIGHT", -4, 0)
     fs:SetJustifyH(opts.justify or "LEFT")
@@ -82,6 +82,7 @@ local function makeFlatEditBox(parent, w, h, placeholder, isNumeric)
     local e = CreateFrame("EditBox", nil, parent)
     e:SetSize(w, h)
     e:SetFontObject(GameFontHighlightSmall)
+    WLP.ApplyFont(e)
     e:SetTextColor(1, 1, 1, 1)
     e:SetTextInsets(6, 6, 0, 0)
     e:SetAutoFocus(false)
@@ -98,7 +99,7 @@ local function makeFlatEditBox(parent, w, h, placeholder, isNumeric)
     bg:SetDrawLayer("BACKGROUND", 1)
 
     if placeholder then
-        local hint = e:CreateFontString(nil, "ARTWORK", "GameFontDisableSmall")
+        local hint = WLP.FontString(e, "ARTWORK", "GameFontDisableSmall")
         hint:SetPoint("LEFT", e, "LEFT", 6, 0)
         hint:SetText(T(placeholder))
         e.hint = hint
@@ -143,7 +144,8 @@ local function ensureCloser()
     return choiceCloser
 end
 
-function WLP.CreateChoice(parent, w, h, choices, placeholder, onSelect)
+-- anyLetters = true: a font that also has Cyrillic, whatever the language.
+function WLP.CreateChoice(parent, w, h, choices, placeholder, onSelect, anyLetters)
     local c = CreateFrame("Button", nil, parent)
     c:SetSize(w, h)
     local bg = c:CreateTexture(nil, "BACKGROUND"); bg:SetAllPoints(c); bg:SetTexture(0, 0, 0, 0.55)
@@ -152,10 +154,10 @@ function WLP.CreateChoice(parent, w, h, choices, placeholder, onSelect)
     border:SetPoint("TOPLEFT", c, "TOPLEFT", -1, 1); border:SetPoint("BOTTOMRIGHT", c, "BOTTOMRIGHT", 1, -1)
     border:SetTexture(0.25, 0.35, 0.42, 0.7)
     local hl = c:CreateTexture(nil, "HIGHLIGHT"); hl:SetAllPoints(c); hl:SetTexture(1, 1, 1, 0.12)
-    local txt = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local txt = WLP.FontString(c, "OVERLAY", "GameFontHighlightSmall", anyLetters)
     txt:SetPoint("LEFT", c, "LEFT", 6, 0); txt:SetPoint("RIGHT", c, "RIGHT", -14, 0); txt:SetJustifyH("LEFT")
     txt:SetText(T(placeholder or "select")); txt:SetTextColor(0.6, 0.7, 0.85); c.text = txt
-    local arrow = c:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
+    local arrow = WLP.FontString(c, "OVERLAY", "GameFontHighlightSmall")
     arrow:SetPoint("RIGHT", c, "RIGHT", -5, 0); arrow:SetText("v"); arrow:SetTextColor(0.6, 0.7, 0.85)
 
     c.value, c.choices = nil, choices or {}
@@ -190,7 +192,7 @@ function WLP.CreateChoice(parent, w, h, choices, placeholder, onSelect)
             local text = optText(opt)
             local val  = type(opt) == "table" and opt.value or opt
             local b = menu._btns[i]
-            if not b then b = WLP.MakeFlatButton(menu, w - 8, 18, "", { padLeft = 6 }); menu._btns[i] = b end
+            if not b then b = WLP.MakeFlatButton(menu, w - 8, 18, "", { padLeft = 6, anyLetters = anyLetters }); menu._btns[i] = b end
             b:ClearAllPoints(); b:SetPoint("TOPLEFT", menu, "TOPLEFT", 4, y)
             b.label:SetText(text); b._val = val; b:Show()
             b:SetScript("OnClick", function(self)
@@ -313,28 +315,29 @@ function WLP.CreateCommandRow(parent, def)
     end)
 
     btn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        local tip = WLP.Tooltip()
+        tip:SetOwner(self, "ANCHOR_RIGHT")
         local title = (def.wl and (WLP.colors.legend .. "* ") or "") .. T(def.label or def.id or "")
-        GameTooltip:SetText(title, 1, 0.82, 0.30)
-        GameTooltip:AddLine(WLP.PreviewLine(def, gatherValues()), 0.27, 0.84, 1, true)
-        if def.tooltip then GameTooltip:AddLine(def.tooltipDone and def.tooltip or T(def.tooltip), 1, 1, 1, true) end
-        GameTooltip:AddLine(" ")
+        tip:SetText(title, 1, 0.82, 0.30)
+        tip:AddLine(WLP.PreviewLine(def, gatherValues()), 0.27, 0.84, 1, true)
+        if def.tooltip then tip:AddLine(def.tooltipDone and def.tooltip or T(def.tooltip), 1, 1, 1, true) end
+        tip:AddLine(" ")
         if def.send == "bot" then
-            GameTooltip:AddLine(T("Bot order - sent to all your bots (party/raid) or the targeted bot (whisper)."), 0.90, 0.80, 0.50, true)
+            tip:AddLine(T("Bot order - sent to all your bots (party/raid) or the targeted bot (whisper)."), 0.90, 0.80, 0.50, true)
         elseif def.send == "say" and def.swallowed then
-            GameTooltip:AddLine(T("Sent through /say, but the server takes it before anyone hears it."), 0.90, 0.80, 0.50, true)
+            tip:AddLine(T("Sent through /say, but the server takes it before anyone hears it."), 0.90, 0.80, 0.50, true)
         elseif def.send == "say" then
-            GameTooltip:AddLine(T("Said OUT LOUD in /say - everyone around you sees it, and that is the point: bots have to hear you."), 0.90, 0.80, 0.50, true)
+            tip:AddLine(T("Said OUT LOUD in /say - everyone around you sees it, and that is the point: bots have to hear you."), 0.90, 0.80, 0.50, true)
         elseif def.wl then
-            GameTooltip:AddLine(T("WoW Legends exclusive - your own command, no special access needed."), 1, 0.50, 0.0, true)
+            tip:AddLine(T("WoW Legends exclusive - your own command, no special access needed."), 1, 0.50, 0.0, true)
         else
-            GameTooltip:AddLine(T("Your command - runs as you."), 0.7, 0.7, 0.7)
+            tip:AddLine(T("Your command - runs as you."), 0.7, 0.7, 0.7)
         end
-        if def.danger then GameTooltip:AddLine(T("Asks for confirmation before sending."), 1, 0.45, 0.45) end
-        GameTooltip:AddLine(T("Left-click run  /  Shift-click edit in chat  /  Right-click pin"), 0.5, 0.5, 0.5)
-        GameTooltip:Show()
+        if def.danger then tip:AddLine(T("Asks for confirmation before sending."), 1, 0.45, 0.45) end
+        tip:AddLine(T("Left-click run  /  Shift-click edit in chat  /  Right-click pin"), 0.5, 0.5, 0.5)
+        WLP.ShowTooltip(tip)
     end)
-    btn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    btn:SetScript("OnLeave", function() WLP.Tooltip():Hide() end)
 
     return row
 end
@@ -411,7 +414,7 @@ function WLP.BuildSubTabs(parent, subTabsDef, dbKey)
         if dbKey and WLP.db then WLP.db.subTabs[dbKey] = idx end
     end
 
-    local sizer = strip:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local sizer = WLP.FontString(strip, "OVERLAY", "GameFontNormalSmall")
     local prev
     for i, def in ipairs(subTabsDef) do
         sizer:SetText(T(def.label))
@@ -456,7 +459,7 @@ function WLP.MakeScopeSelector(parent)
     local bar = CreateFrame("Frame", nil, parent)
     bar:SetHeight(24)
 
-    local lbl = bar:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local lbl = WLP.FontString(bar, "OVERLAY", "GameFontNormalSmall")
     lbl:SetPoint("LEFT", bar, "LEFT", 4, 0)
     lbl:SetText(WLP.colors.muted .. T("Send $ orders to:") .. WLP.colors.reset)
 
@@ -465,7 +468,7 @@ function WLP.MakeScopeSelector(parent)
     local whisBtn = WLP.MakeFlatButton(bar, 160, 20, T("Targeted bot (whisper)"), { justify = "CENTER" })
     whisBtn:SetPoint("LEFT", allBtn, "RIGHT", 6, 0)
 
-    local note = bar:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local note = WLP.FontString(bar, "OVERLAY", "GameFontDisableSmall")
     note:SetPoint("LEFT", whisBtn, "RIGHT", 12, 0)
     note:SetText(T("Whisper needs a bot targeted"))
 

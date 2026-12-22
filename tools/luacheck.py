@@ -28,7 +28,7 @@ LONG_STRINGS = re.compile(r"\[(=*)\[(.*?)\]\1\]", re.S)
 
 
 def bad_char(ch, letters_ok):
-    return ord(ch) > 127 and not (letters_ok and ch.isalpha())
+    return ord(ch) > 127 and not (letters_ok and (ch.isalpha() or ch in "\u00bf\u00a1"))   # Spanish ? and ! are in the font
 
 
 def non_ascii_strings(src, letters_ok=False):

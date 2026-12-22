@@ -30,6 +30,8 @@ end
 function methods.GetText(self) return self._text or "" end
 function methods.SetText(self, t) self._text = t; return self end
 function methods.GetStringWidth() return 12 end
+function methods.GetFont() return "f", 10, "" end
+function methods.SetFont(self) return self end
 function methods.GetStringHeight() return 12 end
 function methods.GetHeight() return 12 end
 function methods.GetWidth() return 120 end
@@ -94,7 +96,7 @@ local function run(rel)
     local chunk = assert(loadfile(BASE .. "/" .. rel))
     chunk("WoWLegendsPlayer", WLP)
 end
-run("Core/Locale.lua"); run("Core/Util.lua"); run("Core/SavedVars.lua"); run("Core/CommandRunner.lua")
+run("Core/Locale.lua"); run("Core/Fonts.lua"); run("Core/Util.lua"); run("Core/SavedVars.lua"); run("Core/CommandRunner.lua")
 run("Data/Specs.lua"); run("UI/Widgets.lua")
 
 -- capture the spec-picker dropdown as Bots.lua creates it

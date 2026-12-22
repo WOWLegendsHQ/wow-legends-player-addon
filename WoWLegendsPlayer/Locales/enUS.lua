@@ -67,7 +67,6 @@ WLP.AddLocale("enUS", "English", {
  "Build & command your bot party, set roles, run dungeons, tune XP, Companion, Hardcore.",
 ["SHIFT-drag to move this button."] = "SHIFT-drag to move this button.",
 ["/wlp reset to recenter everything."] = "/wlp reset to recenter everything.",
-["select"] = "select",
 ["Horde"] = "Horde",
 ["this character"] = "this character",
 ["no bot targeted - target a bot to whisper the order, or switch scope to All my bots."] =
@@ -204,6 +203,7 @@ WLP.AddLocale("enUS", "English", {
  "Death knights: any tree tanks via Frost Presence + gear - no single tank build, so none is tagged.",
 ["Tank"] = "Tank",
 ["Bot:"] = "Bot:",
+["select"] = "select",
 ["Spec commands ($talents)"] = "Spec commands ($talents)",
 ["Current spec"] = "Current spec",
 ["Report the bot's current spec + help."] = "Report the bot's current spec + help.",

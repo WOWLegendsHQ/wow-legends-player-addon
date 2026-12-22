@@ -40,7 +40,7 @@ local function warbandBuilder(parent)
     local c = WLP.colors
 
     -- ─── Status bar ────────────────────────────────────────────────────────
-    local statusFS = parent:CreateFontString(nil, "OVERLAY", "GameFontNormal")
+    local statusFS = WLP.FontString(parent, "OVERLAY", "GameFontNormal")
     statusFS:SetPoint("TOPLEFT", parent, "TOPLEFT", 8, -8)
     statusFS:SetWidth(640)      -- wraps before it reaches the Refresh button
     statusFS:SetJustifyH("LEFT")
@@ -70,12 +70,13 @@ local function warbandBuilder(parent)
         StaticPopup_Show("WLP_CONFIRM_CAMP_LEAVE")
     end)
     breakBtn:SetScript("OnEnter", function(self)
-        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(T("Break camp"), 1, 0.45, 0.45)
-        GameTooltip:AddLine(T("Destroys your camp and ALL its props. Cannot be undone. Asks for confirmation."), 1, 1, 1, true)
-        GameTooltip:Show()
+        local tip = WLP.Tooltip()
+        tip:SetOwner(self, "ANCHOR_RIGHT")
+        tip:SetText(T("Break camp"), 1, 0.45, 0.45)
+        tip:AddLine(T("Destroys your camp and ALL its props. Cannot be undone. Asks for confirmation."), 1, 1, 1, true)
+        WLP.ShowTooltip(tip)
     end)
-    breakBtn:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    breakBtn:SetScript("OnLeave", function() WLP.Tooltip():Hide() end)
 
     -- Right: prop placement
     local hdr = WLP.CreateSectionHeader(body, "Place props")
@@ -118,18 +119,19 @@ local function warbandBuilder(parent)
     -- Rotate (repack v1.7.0): turns the prop nearest you (within 10 yd) in
     -- place. Since v1.8.0 it turns camp staff too - except guards, which
     -- wander. Shares the placing cooldown server-side ("Give it a moment.").
-    local function rotateBtn(label, arg, anchor, tip)
+    local function rotateBtn(label, arg, anchor, tipText)
         local b = WLP.MakeFlatButton(body, 84, 22, T(label), { justify = "CENTER" })
         b:SetPoint(unpack(anchor))
         b:SetScript("OnClick", function() WLP.RunCommand(".camp rotate" .. (arg and (" " .. arg) or "")) end)
         b:SetScript("OnEnter", function(self)
-            GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-            GameTooltip:SetText(T(label), 1, 0.82, 0.30)
-            GameTooltip:AddLine(T(tip), 1, 1, 1, true)
-            GameTooltip:AddLine(T("Turns the prop nearest you (within 10 yd) without moving it. On repack v1.8.0+ it turns your banker, merchant, barmaid or steward too when you stand next to them; guards wander, so they are left as they are."), 0.7, 0.7, 0.7, true)
-            GameTooltip:Show()
+            local tip = WLP.Tooltip()
+            tip:SetOwner(self, "ANCHOR_RIGHT")
+            tip:SetText(T(label), 1, 0.82, 0.30)
+            tip:AddLine(T(tipText), 1, 1, 1, true)
+            tip:AddLine(T("Turns the prop nearest you (within 10 yd) without moving it. On repack v1.8.0+ it turns your banker, merchant, barmaid or steward too when you stand next to them; guards wander, so they are left as they are."), 0.7, 0.7, 0.7, true)
+            WLP.ShowTooltip(tip)
         end)
-        b:SetScript("OnLeave", function() GameTooltip:Hide() end)
+        b:SetScript("OnLeave", function() WLP.Tooltip():Hide() end)
         return b
     end
     local rotL = rotateBtn("Turn left", "left", { "TOPLEFT", placeBtn, "BOTTOMLEFT", 0, -8 },
@@ -139,7 +141,7 @@ local function warbandBuilder(parent)
     rotateBtn("Face me", "face", { "LEFT", rotR, "RIGHT", 6, 0 },
         "Turns it to face you.")
 
-    local placeHint = body:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local placeHint = WLP.FontString(body, "OVERLAY", "GameFontDisableSmall")
     -- Width only, never a second anchor: "RIGHT" pins the string's vertical
     -- centre to the middle of the body, which squeezes it to ONE truncated
     -- line ("...") on the 3.3.5 client (PTR client test, 2026-10-15). With a
@@ -167,7 +169,7 @@ local function warbandBuilder(parent)
     body.SetPlaceHint(false)
 
     -- ─── Facts footer ──────────────────────────────────────────────────────
-    local facts = body:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
+    local facts = WLP.FontString(body, "OVERLAY", "GameFontNormalSmall")
     facts:SetPoint("BOTTOMLEFT", body, "BOTTOMLEFT", 8, 8)
     facts:SetPoint("BOTTOMRIGHT", body, "BOTTOMRIGHT", -8, 8)
     -- Two bottom anchors give a width but no room to grow: the 3.3.5 client

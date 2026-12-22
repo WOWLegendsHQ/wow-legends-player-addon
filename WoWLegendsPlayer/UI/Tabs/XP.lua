@@ -37,7 +37,7 @@ local function xpBuilder(parent)
     slider:SetValue(1)
     local sName = slider:GetName()
     if _G[sName .. "Low"]  then _G[sName .. "Low"]:SetText("1x") end
-    if _G[sName .. "Text"] then _G[sName .. "Text"]:SetText(TF("XP rate: %sx", 1)) end
+    if _G[sName .. "Text"] then WLP.ApplyFont(_G[sName .. "Text"]):SetText(TF("XP rate: %sx", 1)) end
     slider:SetScript("OnValueChanged", function(self)
         local v = math.floor(self:GetValue() + 0.5)
         if _G[self:GetName() .. "Text"] then _G[self:GetName() .. "Text"]:SetText(TF("XP rate: %sx", v)) end
@@ -50,7 +50,7 @@ local function xpBuilder(parent)
         WLP.RunCommand(".xp set " .. v)
     end)
 
-    local hint = parent:CreateFontString(nil, "OVERLAY", "GameFontDisableSmall")
+    local hint = WLP.FontString(parent, "OVERLAY", "GameFontDisableSmall")
     hint:SetPoint("TOPLEFT", slider, "BOTTOMLEFT", 0, -10)
     hint:SetWidth(720)
     hint:SetJustifyH("LEFT")
