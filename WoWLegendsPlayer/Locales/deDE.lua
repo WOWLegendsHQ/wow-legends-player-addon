@@ -27,7 +27,7 @@ WLP.AddLocale("deDE", "Deutsch", {
 ["The server will ask you to confirm again in-game (run it twice within 30s)."] =
  "Der Server fragt im Spiel noch einmal nach (innerhalb von 30 s zweimal ausführen).",
 ["Arm the Hardcore opt-in?"] = "Hardcore-Anmeldung starten?",
-["Yes, make me Hardcore"] = "Ja, Hardcore aktivieren",
+["Yes, make me Hardcore"] = "Ja, aktivieren",
 ["Your command (.)"] = "Dein Befehl (.)",
 ["Bot order ($)"] = "Bot-Befehl ($)",
 ["WoW Legends exclusive"] = "Nur bei WoW Legends",

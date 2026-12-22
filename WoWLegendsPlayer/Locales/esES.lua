@@ -27,7 +27,7 @@ WLP.AddLocale("esES", "Español", {
 ["The server will ask you to confirm again in-game (run it twice within 30s)."] =
  "El servidor te pedirá que confirmes otra vez en el juego (ejecútalo dos veces en 30 s).",
 ["Arm the Hardcore opt-in?"] = "¿Iniciar la activación de Hardcore?",
-["Yes, make me Hardcore"] = "Sí, activar Hardcore",
+["Yes, make me Hardcore"] = "Sí, activarlo",
 ["Your command (.)"] = "Tu comando (.)",
 ["Bot order ($)"] = "Orden a bots ($)",
 ["WoW Legends exclusive"] = "Solo en WoW Legends",
@@ -461,7 +461,7 @@ WLP.AddLocale("esES", "Español", {
 ["The full boss/objective/event roster with live alive/dead/skipped state. Works while off."] =
  "La lista completa de jefes, objetivos y eventos con su estado actual (vivo/muerto/saltado). Funciona también desactivado.",
 ["Send tank to boss"] = "Enviar tanque a un jefe",
-["boss name / entry"] = "nombre / entry del jefe",
+["boss name / entry"] = "nombre o entry",
 ["Send the tank to a specific boss by name substring or entry, e.g. .dc go herod. Dot-command only - there is no $dc go."] =
  "Envía el tanque a un jefe concreto por parte de su nombre (en inglés) o su entry, p. ej. .dc go herod. Solo como comando con punto: no existe $dc go.",
 ["Show settings"] = "Ver ajustes",
